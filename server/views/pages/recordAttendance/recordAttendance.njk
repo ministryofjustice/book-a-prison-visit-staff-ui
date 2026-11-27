@@ -1,0 +1,109 @@
+{% extends "layout.njk" %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+
+{% set pageHeaderTitle = "Record Attendance" %}
+{% set backLinkHref = "/recordAttendance" %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    <h1 class="govuk-heading-l">Record attendance for {{ (prisoner.lastName  + ', ' + prisoner.firstName) | properCaseFullName }}</h1>
+
+    <form method="post" novalidate>
+      <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+      {{ govukRadios({
+        name: "attendance",
+        classes: "attendance-radios",
+        fieldset: {
+          legend: {
+            text: "Record if the visit took place",
+            classes: "govuk-fieldset__legend--m"
+          }
+        },
+        items: [
+          {
+            value: "attended",
+            text: "The visit took place"
+          },
+          {
+            value: "notAttended",
+            text: "The visit did not take place"
+          }
+        ]
+      }) }}
+
+      <div class="govuk-!-display-none attendance-completion-circumstances-attended">
+        {{ govukRadios({
+          name: "completionCircumstanceAttended",
+          fieldset: {
+            legend: {
+              text: "Record completion circumstances",
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          items: [
+            {
+              value: "normalCompletion",
+              text: "Normal completion"
+            },
+            {
+              value: "prisonerCompletedEarly",
+              text: "Prisoner completed early"
+            },
+            {
+              value: "staffCompletedEarly",
+              text: "Staff completed early"
+            },
+            {
+              value: "visitorCompletedEarly",
+              text: "Visitor completed early"
+            }
+          ]
+        }) }}
+      </div>
+
+      <div class="govuk-!-display-none attendance-completion-circumstances-not-attended">
+        {{ govukRadios({
+          name: "completionCircumstanceNotAttended",
+          fieldset: {
+            legend: {
+              text: "Record completion circumstances",
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          items: [
+            {
+              value: "prisonerRefused",
+              text: "Prisoner refused"
+            },
+            {
+              value: "visitorsDeniedEntry",
+              text: "One or more visitors denied entry"
+            },
+            {
+              value: "visitorsDidNotShow",
+              text: "One or more visitors did not show"
+            },
+            {
+              divider: "or"
+            },
+            {
+              value: "notRecorded",
+              text: "Not recorded"
+            }
+          ]
+        }) }}
+      </div>
+
+      <div class="govuk-!-display-none attendance-attended-fields">
+        Attended
+      </div>
+    </form>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block pageScripts %}
+  <script src="/assets/recordAttendanceToggle.js"></script>
+{% endblock %}
