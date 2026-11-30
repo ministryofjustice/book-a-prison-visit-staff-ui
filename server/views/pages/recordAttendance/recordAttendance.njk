@@ -1,8 +1,28 @@
 {% extends "layout.njk" %}
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/fieldset/macro.njk" import govukFieldset %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
 
-{% set pageHeaderTitle = "Record Attendance" %}
-{% set backLinkHref = "/recordAttendance" %}
+{% set pageHeaderTitle = "Record attendance" %}
+{% set backLinkHref = "/record-attendance" %}
+
+{% set endTimeHoursOptions = [] %}
+{% for i in range(startTimeHours, endTimeHours + 1) %}
+  {% set endTimeHoursOptions = (endTimeHoursOptions.push({
+    value: i,
+    text: i.toString().padStart(2, "0")
+  }), endTimeHoursOptions) %}
+{% endfor %}
+
+{% set minuteOptions = [] %}
+{% for i in range(0, 60) %}
+  {% set minuteOptions = (minuteOptions.push({
+    value: i,
+    text: i.toString().padStart(2, "0")
+  }), minuteOptions) %}
+{% endfor %}
 
 {% block content %}
 <div class="govuk-grid-row">
@@ -96,7 +116,158 @@
       </div>
 
       <div class="govuk-!-display-none attendance-attended-fields">
-        Attended
+        {% set prisonerSearch %}
+          {{ govukRadios({
+            name: "prisonerSearch",
+            fieldset: {
+              legend: {
+                text: "Search type"
+              }
+            },
+            items: [
+              {
+                value: "prisonerFullSearch",
+                text: "Full search"
+              },
+              {
+                value: "prisonerRubdownA",
+                text: "Rubdown Level A"
+              },
+              {
+                value: "prisonerRubdownB",
+                text: "Rubdown Level B"
+              }
+            ]
+          }) }}
+        {% endset -%}
+        {% set visitorSearch %}
+          {{ govukRadios({
+            name: "visitorSearch",
+            fieldset: {
+              legend: {
+                text: "Search type"
+              }
+            },
+            items: [
+              {
+                value: "visitorFullSearch",
+                text: "Full search"
+              },
+              {
+                value: "visitorRubdownA",
+                text: "Rubdown Level A"
+              },
+              {
+                value: "visitorRubdownB",
+                text: "Rubdown Level B"
+              }
+            ]
+          }) }}
+        {% endset -%}
+        {{ govukRadios({
+          name: "searchType",
+          fieldset: {
+            legend: {
+              text: "Record search type (optional)",
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          items: [
+            {
+              value: "prisonerSearch",
+              text: "Prisoner",
+              conditional: {
+                html: prisonerSearch
+              }
+            },
+            {
+              value: "visitorSearch",
+              text: "Visitors",
+              conditional: {
+                html: visitorSearch
+              }
+            }
+          ]
+        }) }}
+
+        {% set visitorListItems = [] %}
+        {% for visitor in visitors %}
+          {% set visitorName = (visitor.firstName + " " + visitor.lastName) | properCaseFullName %}
+          {% set visitorListItems = (visitorListItems.push({
+            value: visitor.personId,
+            text: visitorName
+          }), visitorListItems) %}
+        {% endfor %}
+
+        {{ govukCheckboxes({
+          name: "attendedVisitors",
+          fieldset: {
+            legend: {
+              text: "Record visitors that attended (optional)",
+              classes: "govuk-fieldset__legend--m"
+            }
+          },
+          items: visitorListItems
+        }) }}
+
+        {% call govukFieldset({
+          legend: {
+            text: "Record start time (optional)",
+            classes: "govuk-fieldset__legend--m"
+          }
+        }) %}
+
+        {{ govukInput({
+          id: "attended-start-hours",
+          name: "attendedStartHours",
+          classes: "govuk-input--width-2",
+          formGroup: {
+            classes: "govuk-!-display-inline-block"
+          },
+          value: startTimeHours.toString().padStart(2, "0")
+        }) }}
+
+        {{ govukInput({
+          id: "attended-start-mins",
+          name: "attendedStartMins",
+          classes: "govuk-input--width-2",
+          formGroup: {
+            classes: "govuk-!-display-inline-block"
+          },
+          value: startTimeMinutes.toString().padStart(2, "0")
+        }) }}
+
+        {% endcall %}
+
+        {% call govukFieldset({
+          legend: {
+            text: "Record end time (optional)",
+            classes: "govuk-fieldset__legend--m"
+          }
+        }) %}
+
+        {{ govukSelect({
+          id: "attended-end-hours",
+          name: "attendedEndHours",
+          classes: "govuk-select--width-2",
+          formGroup: {
+            classes: "govuk-!-display-inline-block"
+          },
+          items: endTimeHoursOptions,
+          value: endTimeHours.toString().padStart(2, "0")
+        }) }}
+
+        {{ govukSelect({
+          id: "attended-end-mins",
+          name: "attendedEndMins",
+          classes: "govuk-select--width-2",
+          formGroup: {
+            classes: "govuk-!-display-inline-block"
+          },
+          items: minuteOptions,
+          value: endTimeMinutes.toString().padStart(2, "0")
+        }) }}
+        {% endcall %}
       </div>
     </form>
 
