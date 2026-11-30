@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { body, validationResult, oneOf } from 'express-validator'
-import { isFuture, isToday } from 'date-fns'
+import { body, validationResult } from 'express-validator'
+import { isFuture, isToday, isValid, parse } from 'date-fns'
 import { getParsedDateFromQueryString } from '../../utils/utils'
 import { getDateTabs, getSelectedOrDefaultSessionSchedule, getSessionsSideNav } from './visitsUtils'
 import type { Services } from '../../services'
@@ -124,20 +124,14 @@ export default function routes({
     })
   })
 
-  // New datepicker will return 1/1/2024 - 11/1/2024 - 1/11/2024 - 11/11/2024
-  // Previously only returned 2 digits, 01/01/2024 etc
   router.post('/', async (req, res) => {
-    await oneOf(
-      [
-        body('date').isDate({ format: 'D/M/YYYY' }),
-        body('date').isDate({ format: 'DD/M/YYYY' }),
-        body('date').isDate({ format: 'D/MM/YYYY' }),
-        body('date').isDate({ format: 'DD/MM/YYYY' }),
-      ],
-      {
-        message: 'Enter a valid date',
-      },
-    ).run(req)
+    await body('date')
+      .trim()
+      .custom(value => {
+        return isValid(parse(value, 'd/M/yyyy', new Date()))
+      })
+      .withMessage('Enter a valid date')
+      .run(req)
 
     const errors = validationResult(req)
     if (!errors.isEmpty()) {
