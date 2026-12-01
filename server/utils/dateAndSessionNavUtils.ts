@@ -1,7 +1,15 @@
 import { format, parse, add } from 'date-fns'
-import { VisitsPageSideNav, VisitsPageSideNavItem } from '../../@types/bapv'
-import { getParsedDateFromQueryString, formatStartToEndTime } from '../../utils/utils'
-import { SessionSchedule, VisitPreview } from '../../data/orchestrationApiTypes'
+import { getParsedDateFromQueryString, formatStartToEndTime } from './utils'
+import { SessionSchedule, VisitPreview } from '../data/orchestrationApiTypes'
+
+export type SessionSideNavItem = {
+  reference: string
+  times: string
+  queryParams: string
+  active: boolean
+}
+
+export type SessionSideNav = Map<string, SessionSideNavItem[]>
 
 export const getDateTabs = ({
   selectedDate,
@@ -75,8 +83,8 @@ export const getSessionsSideNav = ({
   selectedDate: string
   firstTabDate: string
   selectedReference: string
-}): VisitsPageSideNav => {
-  let sessionsSideNav: VisitsPageSideNav = new Map()
+}): SessionSideNav => {
+  let sessionsSideNav: SessionSideNav = new Map()
 
   sessionSchedule.forEach(session => {
     if (!sessionsSideNav.has(session.visitRoom)) {
@@ -108,7 +116,7 @@ export const getSessionsSideNav = ({
   }
 
   // build sorted nav item(s) from de-duped times in unknown visit(s)
-  const unknownVisitsNavItems: VisitsPageSideNavItem[] = []
+  const unknownVisitsNavItems: SessionSideNavItem[] = []
 
   unknownVisits.forEach(visit => {
     const timeSlotReference = `${visit.visitTimeSlot.startTime}-${visit.visitTimeSlot.endTime}`

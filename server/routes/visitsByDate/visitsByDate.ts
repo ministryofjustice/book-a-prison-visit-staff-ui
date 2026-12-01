@@ -2,7 +2,11 @@ import { Router } from 'express'
 import { body, validationResult } from 'express-validator'
 import { isFuture, isToday, isValid, parse } from 'date-fns'
 import { getParsedDateFromQueryString } from '../../utils/utils'
-import { getDateTabs, getSelectedOrDefaultSessionSchedule, getSessionsSideNav } from './visitsUtils'
+import {
+  getDateTabs,
+  getSelectedOrDefaultSessionSchedule,
+  getSessionsSideNav,
+} from '../../utils/dateAndSessionNavUtils'
 import type { Services } from '../../services'
 import { getFlashFormValues } from '../visitorUtils'
 import { Visit, VisitPreview, VisitRestriction } from '../../data/orchestrationApiTypes'

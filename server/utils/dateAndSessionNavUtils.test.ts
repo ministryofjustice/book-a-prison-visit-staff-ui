@@ -1,7 +1,11 @@
-import { VisitsPageSideNav } from '../../@types/bapv'
-import { SessionSchedule, VisitPreview } from '../../data/orchestrationApiTypes'
-import TestData from '../testutils/testData'
-import { getDateTabs, getSelectedOrDefaultSessionSchedule, getSessionsSideNav } from './visitsUtils'
+import { SessionSchedule, VisitPreview } from '../data/orchestrationApiTypes'
+import TestData from '../routes/testutils/testData'
+import {
+  getDateTabs,
+  getSelectedOrDefaultSessionSchedule,
+  getSessionsSideNav,
+  type SessionSideNav,
+} from './dateAndSessionNavUtils'
 
 describe('getDateTabs', () => {
   const todayString = '2022-05-24'
@@ -194,7 +198,7 @@ describe('getSessionsSideNav', () => {
     it('should handle empty session schedule', () => {
       const sessionSchedule: SessionSchedule[] = []
       const unknownVisits: VisitPreview[] = []
-      const expectedResult: VisitsPageSideNav = new Map()
+      const expectedResult: SessionSideNav = new Map()
 
       const result = getSessionsSideNav({
         sessionSchedule,
@@ -211,7 +215,7 @@ describe('getSessionsSideNav', () => {
       const sessionSchedule = [TestData.sessionSchedule()]
       const unknownVisits: VisitPreview[] = []
 
-      const expectedResult: VisitsPageSideNav = new Map([
+      const expectedResult: SessionSideNav = new Map([
         [
           'Visits hall',
           [
@@ -251,7 +255,7 @@ describe('getSessionsSideNav', () => {
       ]
       const unknownVisits: VisitPreview[] = []
 
-      const expectedResult: VisitsPageSideNav = new Map([
+      const expectedResult: SessionSideNav = new Map([
         [
           'Visits hall',
           [
@@ -301,7 +305,7 @@ describe('getSessionsSideNav', () => {
       const timeSlotReference = '13:45-16:00'
       const unknownVisits: VisitPreview[] = [TestData.visitPreview({ visitTimeSlot })]
 
-      const expectedResult: VisitsPageSideNav = new Map([
+      const expectedResult: SessionSideNav = new Map([
         [
           'All visits',
           [
@@ -337,7 +341,7 @@ describe('getSessionsSideNav', () => {
         TestData.visitPreview({ visitTimeSlot: firstVisitTimeSlot }),
       ]
 
-      const expectedResult: VisitsPageSideNav = new Map([
+      const expectedResult: SessionSideNav = new Map([
         [
           'All visits',
           [
@@ -379,7 +383,7 @@ describe('getSessionsSideNav', () => {
         TestData.visitPreview({ visitTimeSlot: firstVisitTimeSlot }),
       ]
 
-      const expectedResult: VisitsPageSideNav = new Map([
+      const expectedResult: SessionSideNav = new Map([
         [
           'All visits',
           [
@@ -425,7 +429,7 @@ describe('getSessionsSideNav', () => {
       const timeSlotReference = '13:45-16:00'
       const unknownVisits: VisitPreview[] = [TestData.visitPreview({ visitTimeSlot })]
 
-      const expectedResult: VisitsPageSideNav = new Map([
+      const expectedResult: SessionSideNav = new Map([
         [
           'Visits hall',
           [
