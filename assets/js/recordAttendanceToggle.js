@@ -1,39 +1,78 @@
 const recordAttendanceRadio = document.querySelector('.attendance-radios')
-const completionCircumstancesAttended = document.querySelector('.attendance-completion-circumstances-attended')
-const completionCircumstancesNotAttended = document.querySelector('.attendance-completion-circumstances-not-attended')
+const completionCircumstances = document.querySelector('.completion-circumstances-radios')
 
-function toggleCompletionCircumstances(event) {
-  if (event.target.value == 'attended') {
-    completionCircumstancesAttended.classList.remove('govuk-!-display-none')
-    completionCircumstancesNotAttended.classList.add('govuk-!-display-none')
+const completionCircumstancesDivider = completionCircumstances.getElementsByClassName('govuk-radios__divider')[0]
 
-    for (const input of completionCircumstancesNotAttended.getElementsByTagName('input')) {
-      if (input.checked) {
-        input.checked = false
-      }
-    }
-  } else {
-    completionCircumstancesAttended.classList.add('govuk-!-display-none')
-    completionCircumstancesNotAttended.classList.remove('govuk-!-display-none')
-
-    for (const input of completionCircumstancesAttended.getElementsByTagName('input')) {
-      if (input.checked) {
-        input.checked = false
-        toggleAttendedFields({ target: { value: '' } })
+function uncheckInput(input) {
+  if (!input) return
+  input.parentElement.classList.add('govuk-!-display-none')
+  if (input.checked) {
+    input.checked = false
+    const inputSibling = input.parentElement.nextElementSibling
+    if (inputSibling && inputSibling.classList.contains('govuk-radios__conditional')) {
+      inputSibling.classList.add('govuk-radios__conditional--hidden')
+      const checkedConditionalInput = inputSibling.querySelector('input:checked')
+      if (checkedConditionalInput) {
+        checkedConditionalInput.checked = false
       }
     }
   }
+}
+
+function showHideRelatedOptions(showOptionsKeys, optionsContainer) {
+  const toggableOptions = Array.from(optionsContainer.querySelectorAll('input[data-option-for]'))
+  const showKeys = showOptionsKeys.split('|')
+
+  for (const input of toggableOptions) {
+    const inputKeys = input.getAttribute('data-option-for').split('|')
+    if (showKeys.some(key => inputKeys.indexOf(key) !== -1)) {
+      input.parentElement.classList.remove('govuk-!-display-none')
+    } else {
+      uncheckInput(input)
+      input.parentElement.classList.add('govuk-!-display-none')
+    }
+  }
+
+  optionsContainer.classList.remove('govuk-!-display-none')
+}
+
+function showHideRelatedControls(showControlsKeys) {
+  const togglableControls = Array.from(document.querySelectorAll('[data-control-for]'))
+  const showKeys = showControlsKeys.split('|')
+
+  for (const control of togglableControls) {
+    const controlKeys = control.getAttribute('data-control-for').split('|')
+    if (showKeys.some(key => controlKeys.indexOf(key) !== -1)) {
+      control.classList.remove('govuk-!-display-none')
+    } else {
+      uncheckInput(control.querySelector('input:checked'))
+      control.classList.add('govuk-!-display-none')
+    }
+  }
+}
+
+
+function toggleCompletionCircumstances(event) {
+  showHideRelatedOptions(event.target.getAttribute("data-show-options"), completionCircumstances)
+
+  if (event.target.value == 'attended') {
+    completionCircumstancesDivider.classList.add('govuk-!-display-none')
+  } else {
+    completionCircumstancesDivider.classList.remove('govuk-!-display-none')
+  }
+  showHideRelatedControls('')
 }
 
 recordAttendanceRadio.addEventListener('change', toggleCompletionCircumstances)
 
 const attendedFields = document.querySelector('.attendance-attended-fields')
-function toggleAttendedFields(event) {
+const searchTypeRadios = document.querySelector('.search-type-radios')
+
+function toggleDetailsFields(event) {
   if (event.target.value !== '') {
-    attendedFields.classList.remove('govuk-!-display-none')
-  } else {
-    attendedFields.classList.add('govuk-!-display-none')
+    showHideRelatedOptions(event.target.getAttribute("data-show-options"), searchTypeRadios)
+    showHideRelatedControls(event.target.getAttribute("data-show-controls"))
   }
 }
 
-completionCircumstancesAttended.addEventListener('change', toggleAttendedFields)
+completionCircumstances.addEventListener('change', toggleDetailsFields)

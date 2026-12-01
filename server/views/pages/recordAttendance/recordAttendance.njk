@@ -17,7 +17,7 @@
 {% endfor %}
 
 {% set minuteOptions = [] %}
-{% for i in range(0, 60) %}
+{% for i in range(0, 60, 5) %}
   {% set minuteOptions = (minuteOptions.push({
     value: i,
     text: i.toString().padStart(2, "0")
@@ -43,232 +43,351 @@
         items: [
           {
             value: "attended",
-            text: "The visit took place"
+            text: "The visit took place",
+            attributes: {
+              "data-show-options": "attended"
+            }
           },
           {
             value: "notAttended",
-            text: "The visit did not take place"
+            text: "The visit did not take place",
+            attributes: {
+              "data-show-options": "not-attended"
+            }
           }
         ]
       }) }}
 
-      <div class="govuk-!-display-none attendance-completion-circumstances-attended">
-        {{ govukRadios({
-          name: "completionCircumstanceAttended",
-          fieldset: {
-            legend: {
-              text: "Record completion circumstances",
-              classes: "govuk-fieldset__legend--m"
-            }
-          },
-          items: [
-            {
-              value: "normalCompletion",
-              text: "Normal completion"
-            },
-            {
-              value: "prisonerCompletedEarly",
-              text: "Prisoner completed early"
-            },
-            {
-              value: "staffCompletedEarly",
-              text: "Staff completed early"
-            },
-            {
-              value: "visitorCompletedEarly",
-              text: "Visitor completed early"
-            }
-          ]
-        }) }}
-      </div>
-
-      <div class="govuk-!-display-none attendance-completion-circumstances-not-attended">
-        {{ govukRadios({
-          name: "completionCircumstanceNotAttended",
-          fieldset: {
-            legend: {
-              text: "Record completion circumstances",
-              classes: "govuk-fieldset__legend--m"
-            }
-          },
-          items: [
-            {
-              value: "prisonerRefused",
-              text: "Prisoner refused"
-            },
-            {
-              value: "visitorsDeniedEntry",
-              text: "One or more visitors denied entry"
-            },
-            {
-              value: "visitorsDidNotShow",
-              text: "One or more visitors did not show"
-            },
-            {
-              divider: "or"
-            },
-            {
-              value: "notRecorded",
-              text: "Not recorded"
-            }
-          ]
-        }) }}
-      </div>
-
-      <div class="govuk-!-display-none attendance-attended-fields">
-        {% set prisonerSearch %}
-          {{ govukRadios({
-            name: "prisonerSearch",
-            fieldset: {
-              legend: {
-                text: "Search type"
-              }
-            },
-            items: [
-              {
-                value: "prisonerFullSearch",
-                text: "Full search"
-              },
-              {
-                value: "prisonerRubdownA",
-                text: "Rubdown Level A"
-              },
-              {
-                value: "prisonerRubdownB",
-                text: "Rubdown Level B"
-              }
-            ]
-          }) }}
-        {% endset -%}
-        {% set visitorSearch %}
-          {{ govukRadios({
-            name: "visitorSearch",
-            fieldset: {
-              legend: {
-                text: "Search type"
-              }
-            },
-            items: [
-              {
-                value: "visitorFullSearch",
-                text: "Full search"
-              },
-              {
-                value: "visitorRubdownA",
-                text: "Rubdown Level A"
-              },
-              {
-                value: "visitorRubdownB",
-                text: "Rubdown Level B"
-              }
-            ]
-          }) }}
-        {% endset -%}
-        {{ govukRadios({
-          name: "searchType",
-          fieldset: {
-            legend: {
-              text: "Record search type (optional)",
-              classes: "govuk-fieldset__legend--m"
-            }
-          },
-          items: [
-            {
-              value: "prisonerSearch",
-              text: "Prisoner",
-              conditional: {
-                html: prisonerSearch
-              }
-            },
-            {
-              value: "visitorSearch",
-              text: "Visitors",
-              conditional: {
-                html: visitorSearch
-              }
-            }
-          ]
-        }) }}
-
-        {% set visitorListItems = [] %}
-        {% for visitor in visitors %}
-          {% set visitorName = (visitor.firstName + " " + visitor.lastName) | properCaseFullName %}
-          {% set visitorListItems = (visitorListItems.push({
-            value: visitor.personId,
-            text: visitorName
-          }), visitorListItems) %}
-        {% endfor %}
-
-        {{ govukCheckboxes({
-          name: "attendedVisitors",
-          fieldset: {
-            legend: {
-              text: "Record visitors that attended (optional)",
-              classes: "govuk-fieldset__legend--m"
-            }
-          },
-          items: visitorListItems
-        }) }}
-
-        {% call govukFieldset({
+      {{ govukRadios({
+        name: "completionCircumstances",
+        formGroup: {
+          classes: "completion-circumstances-radios govuk-!-display-none"
+        },
+        fieldset: {
           legend: {
-            text: "Record start time (optional)",
+            text: "Record completion circumstances",
             classes: "govuk-fieldset__legend--m"
           }
-        }) %}
-
-        {{ govukInput({
-          id: "attended-start-hours",
-          name: "attendedStartHours",
-          classes: "govuk-input--width-2",
-          formGroup: {
-            classes: "govuk-!-display-inline-block"
+        },
+        items: [
+          {
+            value: "normalCompletion",
+            text: "Normal completion",
+            attributes: {
+              "data-option-for": "attended",
+              "data-show-options": "prisoner|visitor",
+              "data-show-controls": "attended"
+            }
           },
-          value: startTimeHours.toString().padStart(2, "0")
-        }) }}
-
-        {{ govukInput({
-          id: "attended-start-mins",
-          name: "attendedStartMins",
-          classes: "govuk-input--width-2",
-          formGroup: {
-            classes: "govuk-!-display-inline-block"
+          {
+            value: "prisonerCompletedEarly",
+            text: "Prisoner completed early",
+            attributes: {
+              "data-option-for": "attended",
+              "data-show-options": "prisoner|visitor",
+              "data-show-controls": "attended"
+            }
           },
-          value: startTimeMinutes.toString().padStart(2, "0")
+          {
+            value: "staffCompletedEarly",
+            text: "Staff completed early",
+            attributes: {
+              "data-option-for": "attended",
+              "data-show-options": "prisoner|visitor",
+              "data-show-controls": "attended"
+            }
+          },
+          {
+            value: "visitorCompletedEarly",
+            text: "Visitor completed early",
+            attributes: {
+              "data-option-for": "attended",
+              "data-show-options": "prisoner|visitor",
+              "data-show-controls": "attended"
+            }
+          },
+          {
+            value: "prisonerRefused",
+            text: "Prisoner refused",
+            attributes: {
+              "data-option-for": "not-attended",
+              "data-show-options": "visitor",
+              "data-show-controls": "prisoner-refused"
+            }
+          },
+          {
+            value: "visitorsDeniedEntry",
+            text: "One or more visitors denied entry",
+            attributes: {
+              "data-option-for": "not-attended",
+              "data-show-options": "prisoner|visitor",
+              "data-show-controls": "visitors-denied"
+            }
+          },
+          {
+            value: "visitorsDidNotShow",
+            text: "One or more visitors did not show",
+            attributes: {
+              "data-option-for": "not-attended",
+              "data-show-options": "prisoner",
+              "data-show-controls": "visitors-no-show"
+            }
+          },
+          {
+            divider: "or",
+            attributes: {
+              "data-option-for": "not-attended"
+            }
+          },
+          {
+            value: "notRecorded",
+            text: "Not recorded",
+            attributes: {
+              "data-option-for": "not-attended",
+              "data-show-options": "prisoner|visitor",
+              "data-show-controls": "not-recorded"
+            }
+          }
+        ]
+      }) }}
+
+      {% set prisonerSearch %}
+        {{ govukRadios({
+          name: "prisonerSearch",
+          fieldset: {
+            legend: {
+              text: "Search type"
+            }
+          },
+          items: [
+            {
+              value: "prisonerFullSearch",
+              text: "Full search"
+            },
+            {
+              value: "prisonerRubdownA",
+              text: "Rubdown Level A"
+            },
+            {
+              value: "prisonerRubdownB",
+              text: "Rubdown Level B"
+            }
+          ]
         }) }}
-
-        {% endcall %}
-
-        {% call govukFieldset({
+      {% endset -%}
+      {% set visitorSearch %}
+        {{ govukRadios({
+          name: "visitorSearch",
+          fieldset: {
+            legend: {
+              text: "Search type"
+            }
+          },
+          items: [
+            {
+              value: "visitorFullSearch",
+              text: "Full search"
+            },
+            {
+              value: "visitorRubdownA",
+              text: "Rubdown Level A"
+            },
+            {
+              value: "visitorRubdownB",
+              text: "Rubdown Level B"
+            }
+          ]
+        }) }}
+      {% endset -%}
+      {{ govukRadios({
+        name: "searchType",
+        formGroup: {
+          classes: "search-type-radios govuk-!-display-none",
+          attributes: {
+            "data-control-for": "attended|prisoner-refused|visitors-denied|visitors-no-show|not-recorded"
+          }
+        },
+        fieldset: {
           legend: {
-            text: "Record end time (optional)",
+            text: "Record search type (optional)",
             classes: "govuk-fieldset__legend--m"
           }
-        }) %}
-
-        {{ govukSelect({
-          id: "attended-end-hours",
-          name: "attendedEndHours",
-          classes: "govuk-select--width-2",
-          formGroup: {
-            classes: "govuk-!-display-inline-block"
+        },
+        items: [
+          {
+            value: "prisonerSearch",
+            text: "Prisoner",
+            conditional: {
+              html: prisonerSearch
+            },
+            attributes: {
+              "data-option-for": "prisoner"
+            }
           },
-          items: endTimeHoursOptions,
-          value: endTimeHours.toString().padStart(2, "0")
-        }) }}
+          {
+            value: "visitorSearch",
+            text: "Visitors",
+            conditional: {
+              html: visitorSearch
+            },
+            attributes: {
+              "data-option-for": "visitor"
+            }
+          }
+        ]
+      }) }}
 
-        {{ govukSelect({
-          id: "attended-end-mins",
-          name: "attendedEndMins",
-          classes: "govuk-select--width-2",
-          formGroup: {
-            classes: "govuk-!-display-inline-block"
-          },
-          items: minuteOptions,
-          value: endTimeMinutes.toString().padStart(2, "0")
-        }) }}
-        {% endcall %}
-      </div>
+      {% set visitorListItems = [] %}
+      {% for visitor in visitors %}
+        {% set visitorName = (visitor.firstName + " " + visitor.lastName) | properCaseFullName %}
+        {% set visitorListItems = (visitorListItems.push({
+          value: visitor.personId,
+          text: visitorName
+        }), visitorListItems) %}
+      {% endfor %}
+
+      {{ govukCheckboxes({
+        name: "attendedVisitors",
+        fieldset: {
+          legend: {
+            text: "Record visitors that attended (optional)",
+            classes: "govuk-fieldset__legend--m"
+          }
+        },
+        items: visitorListItems,
+        formGroup: {
+          classes: "govuk-!-display-none",
+          attributes: {
+            "data-control-for": "attended"
+          }
+        }
+      }) }}
+
+      {% call govukFieldset({
+        legend: {
+          text: "Record start time (optional)",
+          classes: "govuk-fieldset__legend--m"
+        },
+        classes: "govuk-!-display-none",
+        attributes: {
+          "data-control-for": "attended"
+        }
+      }) %}
+
+      {{ govukInput({
+        id: "attended-start-hours",
+        name: "attendedStartHours",
+        classes: "govuk-input--width-2",
+        formGroup: {
+          classes: "govuk-!-display-inline-block"
+        },
+        value: startTimeHours.toString().padStart(2, "0")
+      }) }}
+
+      {{ govukInput({
+        id: "attended-start-mins",
+        name: "attendedStartMins",
+        classes: "govuk-input--width-2",
+        formGroup: {
+          classes: "govuk-!-display-inline-block"
+        },
+        value: startTimeMinutes.toString().padStart(2, "0")
+      }) }}
+
+      {% endcall %}
+
+      {% call govukFieldset({
+        legend: {
+          text: "Record end time (optional)",
+          classes: "govuk-fieldset__legend--m"
+        },
+        classes: "govuk-!-display-none",
+        attributes: {
+          "data-control-for": "attended"
+        }
+      }) %}
+
+      {{ govukSelect({
+        id: "attended-end-hours",
+        name: "attendedEndHours",
+        classes: "govuk-select--width-2",
+        formGroup: {
+          classes: "govuk-!-display-inline-block"
+        },
+        items: endTimeHoursOptions,
+        value: endTimeHours.toString().padStart(2, "0")
+      }) }}
+
+      {{ govukSelect({
+        id: "attended-end-mins",
+        name: "attendedEndMins",
+        classes: "govuk-select--width-2",
+        formGroup: {
+          classes: "govuk-!-display-inline-block"
+        },
+        items: minuteOptions,
+        value: endTimeMinutes.toString().padStart(2, "0")
+      }) }}
+      {% endcall %}
+
+      {{ govukCheckboxes({
+        name: "arrivedVisitors",
+        fieldset: {
+          legend: {
+            text: "Visitors who arrived for the visit (optional)",
+            classes: "govuk-fieldset__legend--m"
+          }
+        },
+        items: visitorListItems,
+        formGroup: {
+          classes: "govuk-!-display-none",
+          attributes: {
+            "data-control-for": "prisoner-refused|not-recorded"
+          }
+        }
+      }) }}
+
+      {{ govukCheckboxes({
+        name: "arrivedVisitors",
+        fieldset: {
+          legend: {
+            text: "Visitors that were denied entry (optional)",
+            classes: "govuk-fieldset__legend--m"
+          }
+        },
+        items: visitorListItems,
+        formGroup: {
+          classes: "govuk-!-display-none",
+          attributes: {
+            "data-control-for": "visitors-denied"
+          }
+        }
+      }) }}
+
+      {{ govukCheckboxes({
+        name: "changeVOBalance",
+        fieldset: {
+          legend: {
+            text: "Change visiting orders balance (optional)",
+            classes: "govuk-fieldset__legend--m"
+          }
+        },
+        items: [
+          {
+            value: "return",
+            text: "Return VO"
+          }
+        ],
+        hint: {
+          text: "Choose if you want to use or return the visit to the prisoner. If you don't select an option, the VO will be used."
+        },
+        formGroup: {
+          classes: "govuk-!-display-none",
+          attributes: {
+            "data-control-for": "prisoner-refused|visitors-denied|visitors-no-show|not-recorded"
+          }
+        }
+      }) }}
     </form>
 
   </div>
