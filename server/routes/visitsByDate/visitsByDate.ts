@@ -33,20 +33,20 @@ export default function routes({
     ])
 
     // identify if a session schedule has been selected or can be defaulted
-    const sessionSchedule = getSelectedOrDefaultSessionSchedule(
-      sessionSchedulesForDay,
-      selectedSessionReference,
+    const sessionSchedule = getSelectedOrDefaultSessionSchedule({
+      sessionSchedule: sessionSchedulesForDay,
+      sessionReference: selectedSessionReference,
       unknownVisits,
-    )
+    })
 
     // side nav comprises sessions in schedule and those derived from 'unknown' visits
-    const sessionsSideNav = getSessionsSideNav(
-      sessionSchedulesForDay,
+    const sessionsSideNav = getSessionsSideNav({
+      sessionSchedule: sessionSchedulesForDay,
       unknownVisits,
-      selectedDateString,
-      firstTabDateString,
-      sessionSchedule?.sessionTemplateReference || selectedSessionReference,
-    )
+      selectedDate: selectedDateString,
+      firstTabDate: firstTabDateString,
+      selectedReference: sessionSchedule?.sessionTemplateReference || selectedSessionReference,
+    })
 
     // data structure for any possible set of visits
     const visits: Record<VisitRestriction, { numVisitors: number; visits: VisitPreview[] }> = {
@@ -112,7 +112,7 @@ export default function routes({
       errors: req.flash('errors'),
       messages: req.flash('messages'),
       formValues: getFlashFormValues(req),
-      dateTabs: getDateTabs(selectedDateString, firstTabDateString, 3),
+      dateTabs: getDateTabs({ selectedDate: selectedDateString, firstTabDate: firstTabDateString, numberOfTabs: 3 }),
       selectedDateString,
       sessionSchedule,
       sessionsSideNav,

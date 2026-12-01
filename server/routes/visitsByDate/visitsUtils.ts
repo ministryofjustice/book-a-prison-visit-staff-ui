@@ -3,12 +3,17 @@ import { VisitsPageSideNav, VisitsPageSideNavItem } from '../../@types/bapv'
 import { getParsedDateFromQueryString, formatStartToEndTime } from '../../utils/utils'
 import { SessionSchedule, VisitPreview } from '../../data/orchestrationApiTypes'
 
-export const getDateTabs = (
-  selectedDate: string,
-  firstTabDate: string,
-  numberOfTabs: number,
+export const getDateTabs = ({
+  selectedDate,
+  firstTabDate,
+  numberOfTabs,
   defaultDate = new Date(),
-): {
+}: {
+  selectedDate: string
+  firstTabDate: string
+  numberOfTabs: number
+  defaultDate?: Date
+}): {
   text: string
   href: string
   active: boolean
@@ -36,11 +41,15 @@ export const getDateTabs = (
   return tabs
 }
 
-export function getSelectedOrDefaultSessionSchedule(
-  sessionSchedule: SessionSchedule[],
-  sessionReference: string,
-  unknownVisits: VisitPreview[],
-): SessionSchedule {
+export const getSelectedOrDefaultSessionSchedule = ({
+  sessionSchedule,
+  sessionReference,
+  unknownVisits,
+}: {
+  sessionSchedule: SessionSchedule[]
+  sessionReference: string
+  unknownVisits: VisitPreview[]
+}): SessionSchedule | null => {
   const isValidUnknownVisitTimeSlot = unknownVisits.some(
     visit => `${visit.visitTimeSlot.startTime}-${visit.visitTimeSlot.endTime}` === sessionReference,
   )
@@ -54,13 +63,19 @@ export function getSelectedOrDefaultSessionSchedule(
   return selectedSessionSchedule ?? sessionSchedule[0]
 }
 
-export function getSessionsSideNav(
-  sessionSchedule: SessionSchedule[],
-  unknownVisits: VisitPreview[],
-  selectedDate: string,
-  firstTabDate: string,
-  selectedReference: string,
-): VisitsPageSideNav {
+export const getSessionsSideNav = ({
+  sessionSchedule,
+  unknownVisits,
+  selectedDate,
+  firstTabDate,
+  selectedReference,
+}: {
+  sessionSchedule: SessionSchedule[]
+  unknownVisits: VisitPreview[]
+  selectedDate: string
+  firstTabDate: string
+  selectedReference: string
+}): VisitsPageSideNav => {
   let sessionsSideNav: VisitsPageSideNav = new Map()
 
   sessionSchedule.forEach(session => {

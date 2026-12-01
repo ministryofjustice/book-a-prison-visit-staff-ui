@@ -95,7 +95,7 @@ describe('getDateTabs', () => {
     } = testData
 
     it(description, () => {
-      expect(getDateTabs(selectedDate, firstTabDate, numberOfTabs, defaultDate)).toStrictEqual(expected)
+      expect(getDateTabs({ selectedDate, firstTabDate, numberOfTabs, defaultDate })).toStrictEqual(expected)
     })
   })
 })
@@ -115,25 +115,29 @@ describe('getSelectedOrDefaultSessionSchedule', () => {
   ]
   describe('with unknown visits not present', () => {
     it('should return null if session schedule empty', () => {
-      const result = getSelectedOrDefaultSessionSchedule([], '', [])
+      const result = getSelectedOrDefaultSessionSchedule({
+        sessionSchedule: [],
+        sessionReference: '',
+        unknownVisits: [],
+      })
       expect(result).toBe(null)
     })
 
     it('should default to the first session schedule', () => {
       const sessionReference: string = undefined
-      const result = getSelectedOrDefaultSessionSchedule(sessionSchedule, sessionReference, [])
+      const result = getSelectedOrDefaultSessionSchedule({ sessionSchedule, sessionReference, unknownVisits: [] })
       expect(result).toStrictEqual(sessionSchedule[0])
     })
 
     it('should return selected session schedule if present', () => {
       const sessionReference: string = sessionSchedule[1].sessionTemplateReference
-      const result = getSelectedOrDefaultSessionSchedule(sessionSchedule, sessionReference, [])
+      const result = getSelectedOrDefaultSessionSchedule({ sessionSchedule, sessionReference, unknownVisits: [] })
       expect(result).toStrictEqual(sessionSchedule[1])
     })
 
     it('should return default if invalid session reference given', () => {
       const sessionReference: string = 'invalid reference'
-      const result = getSelectedOrDefaultSessionSchedule(sessionSchedule, sessionReference, [])
+      const result = getSelectedOrDefaultSessionSchedule({ sessionSchedule, sessionReference, unknownVisits: [] })
       expect(result).toStrictEqual(sessionSchedule[0])
     })
   })
@@ -145,22 +149,38 @@ describe('getSelectedOrDefaultSessionSchedule', () => {
     ]
 
     it('should return null if reference matches an unknown visit time slot - empty session schedule', () => {
-      const result = getSelectedOrDefaultSessionSchedule([], '09:00-10:00', unknownVisits)
+      const result = getSelectedOrDefaultSessionSchedule({
+        sessionSchedule: [],
+        sessionReference: '09:00-10:00',
+        unknownVisits,
+      })
       expect(result).toBe(null)
     })
 
     it('should return null if reference does not match an unknown visit time slot - empty session schedule', () => {
-      const result = getSelectedOrDefaultSessionSchedule([], 'invalid-time-slot', unknownVisits)
+      const result = getSelectedOrDefaultSessionSchedule({
+        sessionSchedule: [],
+        sessionReference: 'invalid-time-slot',
+        unknownVisits,
+      })
       expect(result).toBe(null)
     })
 
     it('should return null if reference matches an unknown visit time slot - with a session schedule', () => {
-      const result = getSelectedOrDefaultSessionSchedule(sessionSchedule, '09:00-10:00', unknownVisits)
+      const result = getSelectedOrDefaultSessionSchedule({
+        sessionSchedule,
+        sessionReference: '09:00-10:00',
+        unknownVisits,
+      })
       expect(result).toBe(null)
     })
 
     it('should return to default of first session schedule if reference does not match an unknown visit time slot - with a session schedule', () => {
-      const result = getSelectedOrDefaultSessionSchedule(sessionSchedule, 'invalid-time-slot', unknownVisits)
+      const result = getSelectedOrDefaultSessionSchedule({
+        sessionSchedule,
+        sessionReference: 'invalid-time-slot',
+        unknownVisits,
+      })
       expect(result).toStrictEqual(sessionSchedule[0])
     })
   })
@@ -176,7 +196,13 @@ describe('getSessionsSideNav', () => {
       const unknownVisits: VisitPreview[] = []
       const expectedResult: VisitsPageSideNav = new Map()
 
-      const result = getSessionsSideNav(sessionSchedule, unknownVisits, selectedDate, firstTabDate, '')
+      const result = getSessionsSideNav({
+        sessionSchedule,
+        unknownVisits,
+        selectedDate,
+        firstTabDate,
+        selectedReference: '',
+      })
 
       expect(result).toStrictEqual(expectedResult)
     })
@@ -199,13 +225,13 @@ describe('getSessionsSideNav', () => {
         ],
       ])
 
-      const result = getSessionsSideNav(
+      const result = getSessionsSideNav({
         sessionSchedule,
         unknownVisits,
         selectedDate,
         firstTabDate,
-        sessionSchedule[0].sessionTemplateReference,
-      )
+        selectedReference: sessionSchedule[0].sessionTemplateReference,
+      })
 
       expect([...result]).toStrictEqual([...expectedResult])
     })
@@ -256,13 +282,13 @@ describe('getSessionsSideNav', () => {
         ],
       ])
 
-      const result = getSessionsSideNav(
+      const result = getSessionsSideNav({
         sessionSchedule,
         unknownVisits,
         selectedDate,
         firstTabDate,
-        sessionSchedule[2].sessionTemplateReference,
-      )
+        selectedReference: sessionSchedule[2].sessionTemplateReference,
+      })
 
       expect([...result]).toStrictEqual([...expectedResult])
     })
@@ -289,7 +315,13 @@ describe('getSessionsSideNav', () => {
         ],
       ])
 
-      const result = getSessionsSideNav(sessionSchedule, unknownVisits, selectedDate, firstTabDate, timeSlotReference)
+      const result = getSessionsSideNav({
+        sessionSchedule,
+        unknownVisits,
+        selectedDate,
+        firstTabDate,
+        selectedReference: timeSlotReference,
+      })
 
       expect([...result]).toStrictEqual([...expectedResult])
     })
@@ -325,13 +357,13 @@ describe('getSessionsSideNav', () => {
         ],
       ])
 
-      const result = getSessionsSideNav(
+      const result = getSessionsSideNav({
         sessionSchedule,
         unknownVisits,
         selectedDate,
         firstTabDate,
-        firstTimeSlotReference,
-      )
+        selectedReference: firstTimeSlotReference,
+      })
 
       expect([...result]).toStrictEqual([...expectedResult])
     })
@@ -367,7 +399,13 @@ describe('getSessionsSideNav', () => {
         ],
       ])
 
-      const result = getSessionsSideNav(sessionSchedule, unknownVisits, selectedDate, firstTabDate, '')
+      const result = getSessionsSideNav({
+        sessionSchedule,
+        unknownVisits,
+        selectedDate,
+        firstTabDate,
+        selectedReference: '',
+      })
 
       expect(result).toStrictEqual(expectedResult)
     })
@@ -423,13 +461,13 @@ describe('getSessionsSideNav', () => {
         ],
       ])
 
-      const result = getSessionsSideNav(
+      const result = getSessionsSideNav({
         sessionSchedule,
         unknownVisits,
         selectedDate,
         firstTabDate,
-        sessionSchedule[0].sessionTemplateReference,
-      )
+        selectedReference: sessionSchedule[0].sessionTemplateReference,
+      })
 
       expect([...result]).toStrictEqual([...expectedResult])
     })
