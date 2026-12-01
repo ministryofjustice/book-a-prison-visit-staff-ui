@@ -8,12 +8,12 @@
 {% set pageHeaderTitle = "Record attendance" %}
 {% set backLinkHref = "/record-attendance" %}
 
-{% set endTimeHoursOptions = [] %}
+{% set hourOptions = [] %}
 {% for i in range(startTimeHours, endTimeHours + 1) %}
-  {% set endTimeHoursOptions = (endTimeHoursOptions.push({
+  {% set hourOptions = (hourOptions.push({
     value: i,
     text: i.toString().padStart(2, "0")
-  }), endTimeHoursOptions) %}
+  }), hourOptions) %}
 {% endfor %}
 
 {% set minuteOptions = [] %}
@@ -274,24 +274,32 @@
         }
       }) %}
 
-      {{ govukInput({
+      {{ govukSelect({
         id: "attended-start-hours",
         name: "attendedStartHours",
-        classes: "govuk-input--width-2",
+        classes: "bapv-attendance-time-picker__select",
         formGroup: {
-          classes: "govuk-!-display-inline-block"
+          classes: "govuk-!-display-inline-block govuk-!-margin-right-3"
         },
-        value: startTimeHours.toString().padStart(2, "0")
+        items: hourOptions,
+        value: startTimeHours.toString().padStart(2, "0"),
+        label: {
+          text: "Hour"
+        }
       }) }}
 
-      {{ govukInput({
+      {{ govukSelect({
         id: "attended-start-mins",
         name: "attendedStartMins",
-        classes: "govuk-input--width-2",
+        classes: "bapv-attendance-time-picker__select",
         formGroup: {
           classes: "govuk-!-display-inline-block"
         },
-        value: startTimeMinutes.toString().padStart(2, "0")
+        items: minuteOptions,
+        value: startTimeMinutes.toString().padStart(2, "0"),
+        label: {
+          text: "Minute"
+        }
       }) }}
 
       {% endcall %}
@@ -310,23 +318,29 @@
       {{ govukSelect({
         id: "attended-end-hours",
         name: "attendedEndHours",
-        classes: "govuk-select--width-2",
+        classes: "bapv-attendance-time-picker__select",
         formGroup: {
-          classes: "govuk-!-display-inline-block"
+          classes: "govuk-!-display-inline-block govuk-!-margin-right-3"
         },
-        items: endTimeHoursOptions,
-        value: endTimeHours.toString().padStart(2, "0")
+        items: hourOptions,
+        value: endTimeHours.toString().padStart(2, "0"),
+        label: {
+          text: "Hour"
+        }
       }) }}
 
       {{ govukSelect({
         id: "attended-end-mins",
         name: "attendedEndMins",
-        classes: "govuk-select--width-2",
+        classes: "bapv-attendance-time-picker__select",
         formGroup: {
           classes: "govuk-!-display-inline-block"
         },
         items: minuteOptions,
-        value: endTimeMinutes.toString().padStart(2, "0")
+        value: endTimeMinutes.toString().padStart(2, "0"),
+        label: {
+          text: "Minute"
+        }
       }) }}
       {% endcall %}
 

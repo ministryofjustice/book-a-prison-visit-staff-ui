@@ -65,7 +65,6 @@ function toggleCompletionCircumstances(event) {
 
 recordAttendanceRadio.addEventListener('change', toggleCompletionCircumstances)
 
-const attendedFields = document.querySelector('.attendance-attended-fields')
 const searchTypeRadios = document.querySelector('.search-type-radios')
 
 function toggleDetailsFields(event) {
