@@ -70,7 +70,7 @@ export default class RecordAttendanceListingController {
   public validateView(): ValidationChain[] {
     return [
       // Date query params are optional; if provided check they are valid dates
-      query(['selectedDate', 'firstTabDate']).optional().isDate({ format: 'YYYY-MM-DD', strictMode: true }),
+      query(['selectedDate', 'firstTabDate']).optional().isString().isDate({ format: 'YYYY-MM-DD', strictMode: true }),
     ]
   }
 

@@ -1,6 +1,6 @@
 import { Router } from 'express'
-import { body, validationResult } from 'express-validator'
-import { isFuture, isToday, isValid, parse } from 'date-fns'
+import { body, matchedData, validationResult } from 'express-validator'
+import { format, isFuture, isToday, isValid, parse } from 'date-fns'
 import { getParsedDateFromQueryString } from '../../utils/utils'
 import {
   getDateTabs,
@@ -10,6 +10,7 @@ import {
 import type { Services } from '../../services'
 import { getFlashFormValues } from '../visitorUtils'
 import { Visit, VisitPreview, VisitRestriction } from '../../data/orchestrationApiTypes'
+import { DateFormats } from '../../constants/dateFormats'
 
 export default function routes({
   auditService,
@@ -149,12 +150,9 @@ export default function routes({
       return res.redirect('/visits')
     }
 
-    const date: string[] = req.body.date.split('/')
-    const day = date[0]
-    const month = date[1]
-    const year = date[2]
+    const date = matchedData<{ date: string }>(req)
+    const selectedDateString = format(parse(date.date, 'd/M/yyyy', new Date()), DateFormats.API_DATE)
 
-    const selectedDateString = getParsedDateFromQueryString(`${year}-${month}-${day}`)
     const queryParams = new URLSearchParams({
       selectedDate: selectedDateString,
       firstTabDate: selectedDateString,
