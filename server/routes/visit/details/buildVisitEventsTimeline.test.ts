@@ -24,6 +24,7 @@ describe('buildVisitEventsTimeline - Build MoJ Timeline items from visit event h
         actionedByFullName: null,
         userType: 'SYSTEM',
         createTimestamp: '2022-01-01T08:55:00',
+        auditAttributes: [],
       },
       {
         type: 'BOOKED_VISIT',
@@ -31,6 +32,7 @@ describe('buildVisitEventsTimeline - Build MoJ Timeline items from visit event h
         actionedByFullName: null,
         userType: 'PUBLIC',
         createTimestamp: '2022-01-01T09:00:00',
+        auditAttributes: [],
       },
       {
         type: 'UPDATED_VISIT',
@@ -38,6 +40,7 @@ describe('buildVisitEventsTimeline - Build MoJ Timeline items from visit event h
         actionedByFullName: 'User One',
         userType: 'STAFF',
         createTimestamp: '2022-01-01T10:00:00',
+        auditAttributes: [],
       },
     ]
 
@@ -70,6 +73,7 @@ describe('buildVisitEventsTimeline - Build MoJ Timeline items from visit event h
         actionedByFullName: 'User One',
         userType: 'STAFF',
         createTimestamp: '2022-01-01T09:00:00',
+        auditAttributes: [],
       },
     ]
 
@@ -96,6 +100,7 @@ describe('buildVisitEventsTimeline - Build MoJ Timeline items from visit event h
         actionedByFullName: null,
         userType: 'PUBLIC',
         createTimestamp: '2022-01-01T09:00:00',
+        auditAttributes: [],
       },
     ]
 
@@ -121,6 +126,7 @@ describe('buildVisitEventsTimeline - Build MoJ Timeline items from visit event h
         actionedByFullName: 'User One',
         userType: 'STAFF',
         createTimestamp: '2022-01-01T09:00:00',
+        auditAttributes: [],
       },
     ]
 
@@ -147,6 +153,7 @@ describe('buildVisitEventsTimeline - Build MoJ Timeline items from visit event h
         actionedByFullName: null,
         userType: 'PUBLIC',
         createTimestamp: '2022-01-01T09:00:00',
+        auditAttributes: [],
       },
     ]
 
@@ -179,6 +186,7 @@ describe('buildVisitEventsTimeline - Build MoJ Timeline items from visit event h
         actionedByFullName: 'User One',
         userType: 'STAFF',
         createTimestamp: '2022-01-01T09:00:00',
+        auditAttributes: [],
       },
     ]
 
@@ -205,6 +213,7 @@ describe('buildVisitEventsTimeline - Build MoJ Timeline items from visit event h
         actionedByFullName: 'User One',
         userType: 'PUBLIC',
         createTimestamp: '2022-01-01T09:00:00',
+        auditAttributes: [],
       },
     ]
 
@@ -231,6 +240,7 @@ describe('buildVisitEventsTimeline - Build MoJ Timeline items from visit event h
         actionedByFullName: 'User One',
         userType: 'STAFF',
         createTimestamp: '2022-01-01T09:00:00',
+        auditAttributes: [],
       },
     ]
 
@@ -257,6 +267,7 @@ describe('buildVisitEventsTimeline - Build MoJ Timeline items from visit event h
         actionedByFullName: null,
         userType: 'PUBLIC',
         createTimestamp: '2022-01-01T09:00:00',
+        auditAttributes: [],
       },
     ]
 
@@ -282,6 +293,7 @@ describe('buildVisitEventsTimeline - Build MoJ Timeline items from visit event h
         actionedByFullName: 'User One',
         userType: 'STAFF',
         createTimestamp: '2022-01-01T09:00:00',
+        auditAttributes: [],
       },
     ]
 
@@ -308,6 +320,7 @@ describe('buildVisitEventsTimeline - Build MoJ Timeline items from visit event h
         actionedByFullName: 'User One',
         userType: 'STAFF',
         createTimestamp: '2022-01-01T09:00:00',
+        auditAttributes: [],
       },
     ]
 
@@ -335,6 +348,7 @@ describe('buildVisitEventsTimeline - Build MoJ Timeline items from visit event h
         userType: 'STAFF',
         text: 'ALERT_OR_RESTRICTION',
         createTimestamp: '2022-01-01T09:00:00',
+        auditAttributes: [],
       },
     ]
 
@@ -361,6 +375,7 @@ describe('buildVisitEventsTimeline - Build MoJ Timeline items from visit event h
         actionedByFullName: null,
         userType: 'PUBLIC',
         createTimestamp: '2022-01-01T09:00:00',
+        auditAttributes: [],
       },
     ]
 
@@ -386,6 +401,7 @@ describe('buildVisitEventsTimeline - Build MoJ Timeline items from visit event h
         actionedByFullName: 'User One',
         userType: 'STAFF',
         createTimestamp: '2022-01-01T09:00:00',
+        auditAttributes: [],
         text: 'Prisoner returning',
       },
     ]
@@ -413,6 +429,7 @@ describe('buildVisitEventsTimeline - Build MoJ Timeline items from visit event h
         actionedByFullName: null,
         userType: 'SYSTEM',
         createTimestamp: '2022-01-01T09:00:00',
+        auditAttributes: [],
       },
     ]
 
@@ -438,6 +455,7 @@ describe('buildVisitEventsTimeline - Build MoJ Timeline items from visit event h
         actionedByFullName: null,
         userType: 'SYSTEM',
         createTimestamp: '2022-01-01T09:00:00',
+        auditAttributes: [],
       },
     ]
 

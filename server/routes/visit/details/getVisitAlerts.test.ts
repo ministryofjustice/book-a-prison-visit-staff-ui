@@ -56,6 +56,7 @@ describe('getVisitAlerts', () => {
             actionedByFullName: 'User One',
             userType: 'STAFF',
             createTimestamp: '',
+            auditAttributes: [],
           },
         ],
       })
@@ -83,6 +84,7 @@ describe('getVisitAlerts', () => {
             userType: 'STAFF',
             text: 'NO_VISIT_ALLOWANCE',
             createTimestamp: '',
+            auditAttributes: [],
           },
         ],
       })
@@ -109,6 +111,7 @@ describe('getVisitAlerts', () => {
             actionedByFullName: undefined,
             userType: 'PUBLIC',
             createTimestamp: '',
+            auditAttributes: [],
           },
         ],
       })

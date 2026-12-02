@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+  '/visits/{reference}/complete': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    /**
+     * Record visit attendance
+     * @description Visit attendance can only be recorded after the scheduled visit has begun. Complete an approved booking or replace attendance for a completed visit. Omitted optional details are cleared.
+     */
+    put: operations['recordVisitAttendance']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/visits/{reference}/cancel': {
     parameters: {
       query?: never
@@ -222,6 +242,22 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/queue-admin/retry-dlq-messages/{dlqName}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['retryDlqMessages']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/queue-admin/retry-all-dlqs': {
     parameters: {
       query?: never
@@ -247,6 +283,22 @@ export interface paths {
     }
     get?: never
     put: operations['purgeQueue']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/queue-admin/delete-dlq-messages/{dlqName}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put: operations['deleteDlqMessages']
     post?: never
     delete?: never
     options?: never
@@ -589,7 +641,7 @@ export interface paths {
     }
     /**
      * Get a visit
-     * @description Retrieve a BOOKED or CANCELLED visit by visit reference
+     * @description Retrieve a BOOKED, CANCELLED or COMPLETED visit by visit reference
      */
     get: operations['getVisitsByReference']
     put?: never
@@ -797,26 +849,6 @@ export interface paths {
     patch?: never
     trace?: never
   }
-  '/visit-sessions': {
-    parameters: {
-      query?: never
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    /**
-     * Returns all visit sessions which are within the reservable time period - whether or not they are full
-     * @description Retrieve all visits for a specified prisoner
-     */
-    get: operations['getVisitSessions']
-    put?: never
-    post?: never
-    delete?: never
-    options?: never
-    head?: never
-    patch?: never
-    trace?: never
-  }
   '/visit-sessions/session': {
     parameters: {
       query?: never
@@ -865,10 +897,10 @@ export interface paths {
       cookie?: never
     }
     /**
-     * Returns available visit sessions with sessions marked for review for a specified prisoner and visitors combination for the date range passed in.
-     * @description Returns available visit sessions with sessions marked for review for a specified prisoner and visitors combination for the date range passed in. Marks sessions for review if prisoner alerts / restrictions or visitor restrictions are found. Used by Visits Public only, not PVB
+     * Returns available visit sessions for a prisoner and visitors, marking sessions that require review.
+     * @description Returns available visit sessions after the prison's minimum notice period in full working days, excluding weekends and England and Wales bank holidays. Visits can start on the following calendar day. The same notice period applies to auto-approved sessions and sessions marked for review. Marks sessions for review if prisoner alerts / restrictions or visitor restrictions are found. Used by Visits Public only, not PVB
      */
-    get: operations['getAvailableVisitSessions']
+    get: operations['getAvailableVisitSessionsForPublic']
     put?: never
     post?: never
     delete?: never
@@ -905,10 +937,10 @@ export interface paths {
       cookie?: never
     }
     /**
-     * Returns only available visit sessions for a specified prisoner by restriction and within the reservable time period
-     * @description Returns only available visit sessions for a specified prisoner by restriction and within the reservable time period
+     * Returns only available visit sessions for a specified prisoner by restriction and within the reservable time period for PVB
+     * @description Returns only available visit sessions for a specified prisoner by restriction and within the reservable time period for PVB. Always checks prisoner restrictions and higher priority appointments. Visitor restrictions, review flags and caller overrides are not applied. Uses the same prison-configured booking window as the PUBLIC service endpoint, with full working days of minimum notice excluding weekends and England and Wales bank holidays.
      */
-    get: operations['getAvailableVisitSessions_1']
+    get: operations['getAvailableVisitSessionsForPvb']
     put?: never
     post?: never
     delete?: never
@@ -945,10 +977,10 @@ export interface paths {
       cookie?: never
     }
     /**
-     * Returns all visit sessions and prisoner schedule for a specified prisoner
-     * @description Retrieve all visit sessions and schedule for a specified prisoner
+     * Returns all visit sessions and prisoner schedule for a specified prisoner for STAFF client
+     * @description Retrieve all visit sessions and schedule for a specified prisoner for STAFF client
      */
-    get: operations['getVisitSessionsAndSchedule']
+    get: operations['getVisitSessionsAndScheduleForStaff']
     put?: never
     post?: never
     delete?: never
@@ -969,6 +1001,22 @@ export interface paths {
      * @description Get current or future exclude dates for a given prison and current or future excluded dates by session (if includeSessions is true).
      */
     get: operations['getFullDateAndSessionExclusionDatesForPrison']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/queue-admin/search-dlq-messages/{dlqName}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get: operations['searchDlqMessages']
     put?: never
     post?: never
     delete?: never
@@ -1397,6 +1445,330 @@ export interface paths {
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    ErrorResponse: {
+      /** Format: int32 */
+      status: number
+      /** Format: int32 */
+      errorCode?: number | null
+      userMessage?: string | null
+      developerMessage?: string | null
+    }
+    /** @description Attendance to record for a visit */
+    RecordVisitAttendanceDto: {
+      /**
+       * @description Whether the visit took place
+       * @enum {string}
+       */
+      visitSubStatus: 'CONDUCTED' | 'NOT_CONDUCTED'
+      /**
+       * @description Reason for the visit completion outcome
+       * @enum {string}
+       */
+      outcomeStatus:
+        | 'ADMINISTRATIVE_CANCELLATION'
+        | 'ADMINISTRATIVE_ERROR'
+        | 'BATCH_CANCELLATION'
+        | 'CANCELLATION'
+        | 'COMPLETED_NORMALLY'
+        | 'ESTABLISHMENT_CANCELLED'
+        | 'NOT_RECORDED'
+        | 'NO_VISITING_ORDER'
+        | 'PRISONER_CANCELLED'
+        | 'PRISONER_COMPLETED_EARLY'
+        | 'PRISONER_REFUSED_TO_ATTEND'
+        | 'TERMINATED_BY_STAFF'
+        | 'VISITOR_CANCELLED'
+        | 'VISITOR_COMPLETED_EARLY'
+        | 'VISITOR_DECLINED_ENTRY'
+        | 'VISITOR_DID_NOT_ARRIVE'
+        | 'VISITOR_FAILED_SECURITY_CHECKS'
+        | 'VISIT_ORDER_CANCELLED'
+        | 'SUPERSEDED_CANCELLATION'
+        | 'DETAILS_CHANGED_AFTER_BOOKING'
+        | 'BOOKER_CANCELLED'
+        | 'REQUESTED_VISIT_WITHDRAWN'
+      /** @description Individual visitor attendance; omitted visitors have unrecorded attendance */
+      visitors?: components['schemas']['VisitorAttendanceDto'][] | null
+      /** @description Search carried out in connection with the visit */
+      search?: components['schemas']['VisitSearchDto'] | null
+      /**
+       * @description Actual local start time for a conducted visit
+       * @example 13:45:00
+       */
+      actualStartTime?: string | null
+      /**
+       * @description Actual local end time for a conducted visit
+       * @example 14:30:00
+       */
+      actualEndTime?: string | null
+      /** @description Whether a visiting-order refund is requested for a visit that did not take place */
+      voRefund?: boolean | null
+    }
+    /** @description Search details for a visit */
+    VisitSearchDto: {
+      /**
+       * @description Who was searched
+       * @example PRISONER
+       * @enum {string}
+       */
+      subject: 'PRISONER' | 'VISITORS'
+      /**
+       * @description Type of search, if recorded
+       * @example FULL_SEARCH
+       * @enum {string|null}
+       */
+      type?: 'FULL_SEARCH' | 'RUBDOWN_LEVEL_A' | 'RUBDOWN_LEVEL_B' | null
+    }
+    /** @description Attendance for an individual visitor on the visit */
+    VisitorAttendanceDto: {
+      /**
+       * Format: int64
+       * @description Identifier for this visitor (Person in NOMIS)
+       * @example 5871791
+       */
+      nomisPersonId: number
+      /**
+       * @description Whether the visitor attended; null if not recorded
+       * @example false
+       */
+      attended?: boolean | null
+    }
+    /** @description Contact */
+    ContactDto: {
+      /**
+       * @description Contact Name
+       * @example John Smith
+       */
+      name: string
+      /**
+       * @description Contact Phone Number
+       * @example 01234 567890
+       */
+      telephone?: string | null
+      /**
+       * @description Contact Email Address
+       * @example email@example.com
+       */
+      email?: string | null
+      /**
+       * @description The language in which your correspondence will be sent
+       * @default en
+       * @enum {string}
+       */
+      languagePreference: 'en' | 'cy'
+    }
+    /** @description Additional visit attendance details */
+    VisitAttendanceDetailsDto: {
+      /** @description Search carried out in connection with the visit */
+      search?: components['schemas']['VisitSearchDto'] | null
+      /**
+       * @description Actual local start time
+       * @example 13:45:00
+       */
+      actualStartTime?: string | null
+      /**
+       * @description Actual local end time
+       * @example 14:30:00
+       */
+      actualEndTime?: string | null
+      /** @description Whether a visiting-order refund was requested; null if not recorded */
+      voRefund?: boolean | null
+    }
+    /** @description Visit */
+    VisitDto: {
+      /**
+       * @description Application Reference
+       * @example dfs-wjs-eqr
+       */
+      applicationReference: string | null
+      /**
+       * @description Visit Reference
+       * @example v9-d7-ed-7u
+       */
+      reference: string
+      /**
+       * @description Prisoner Id
+       * @example AF34567G
+       */
+      prisonerId: string
+      /**
+       * @description Prison Id
+       * @example MDI
+       */
+      prisonId: string
+      /**
+       * @description Prison Name
+       * @example Moorland (HMP & YOI)
+       */
+      prisonName?: string | null
+      /**
+       * @description Session Template Reference
+       * @example v9d.7ed.7u
+       */
+      sessionTemplateReference?: string | null
+      /**
+       * @description Visit Room
+       * @example Visits Main Hall
+       */
+      visitRoom: string
+      /**
+       * @description Visit Type
+       * @example SOCIAL
+       * @enum {string}
+       */
+      visitType: 'SOCIAL' | 'SOCIAL_VIDEO'
+      /**
+       * @description Visit Status
+       * @example RESERVED
+       * @enum {string}
+       */
+      visitStatus: 'BOOKED' | 'CANCELLED' | 'COMPLETED'
+      /**
+       * @description Visit Sub Status
+       * @example AUTO_APPROVED
+       * @enum {string}
+       */
+      visitSubStatus:
+        | 'APPROVED'
+        | 'AUTO_APPROVED'
+        | 'REQUESTED'
+        | 'REJECTED'
+        | 'AUTO_REJECTED'
+        | 'WITHDRAWN'
+        | 'CANCELLED'
+        | 'CONDUCTED'
+        | 'NOT_CONDUCTED'
+      /**
+       * @description Outcome Status
+       * @example VISITOR_CANCELLED
+       * @enum {string|null}
+       */
+      outcomeStatus?:
+        | 'ADMINISTRATIVE_CANCELLATION'
+        | 'ADMINISTRATIVE_ERROR'
+        | 'BATCH_CANCELLATION'
+        | 'CANCELLATION'
+        | 'COMPLETED_NORMALLY'
+        | 'ESTABLISHMENT_CANCELLED'
+        | 'NOT_RECORDED'
+        | 'NO_VISITING_ORDER'
+        | 'PRISONER_CANCELLED'
+        | 'PRISONER_COMPLETED_EARLY'
+        | 'PRISONER_REFUSED_TO_ATTEND'
+        | 'TERMINATED_BY_STAFF'
+        | 'VISITOR_CANCELLED'
+        | 'VISITOR_COMPLETED_EARLY'
+        | 'VISITOR_DECLINED_ENTRY'
+        | 'VISITOR_DID_NOT_ARRIVE'
+        | 'VISITOR_FAILED_SECURITY_CHECKS'
+        | 'VISIT_ORDER_CANCELLED'
+        | 'SUPERSEDED_CANCELLATION'
+        | 'DETAILS_CHANGED_AFTER_BOOKING'
+        | 'BOOKER_CANCELLED'
+        | 'REQUESTED_VISIT_WITHDRAWN'
+        | null
+      /**
+       * @description Visit Restriction
+       * @example OPEN
+       * @enum {string}
+       */
+      visitRestriction: 'OPEN' | 'CLOSED' | 'UNKNOWN'
+      /**
+       * Format: date-time
+       * @description The date and time of the visit
+       * @example 2018-12-01T13:45:00
+       */
+      startTimestamp: string
+      /**
+       * Format: date-time
+       * @description The finishing date and time of the visit
+       * @example 2018-12-01T13:45:00
+       */
+      endTimestamp: string
+      /** @description Visit Notes */
+      visitNotes?: components['schemas']['VisitNoteDto'][] | null
+      /** @description Contact associated with the visit */
+      visitContact?: components['schemas']['ContactDto'] | null
+      /** @description List of visitors associated with the visit */
+      visitors?: components['schemas']['VisitVisitorDto'][] | null
+      /** @description Additional support associated with the visit */
+      visitorSupport?: components['schemas']['VisitorSupportDto'] | null
+      /**
+       * Format: date-time
+       * @description The visit created date and time
+       * @example 2018-12-01T13:45:00
+       */
+      createdTimestamp: string
+      /**
+       * Format: date-time
+       * @description The visit modified date and time
+       * @example 2018-12-01T13:45:00
+       */
+      modifiedTimestamp: string
+      /**
+       * Format: date-time
+       * @description Date the visit was first booked or migrated
+       * @example 2018-12-01T13:45:00
+       */
+      firstBookedDateTime?: string | null
+      /** @description External system details associated with the visit */
+      visitExternalSystemDetails?: components['schemas']['VisitExternalSystemDetails'] | null
+      /** @description Additional attendance details, if recorded */
+      attendanceDetails?: components['schemas']['VisitAttendanceDetailsDto'] | null
+    }
+    VisitExternalSystemDetails: {
+      /**
+       * @description Client name
+       * @example client_name
+       */
+      clientName?: string | null
+      /**
+       * @description Client visit reference
+       * @example Reference ID in the client system
+       */
+      clientVisitReference?: string | null
+    }
+    /** @description VisitNote */
+    VisitNoteDto: {
+      /**
+       * @description Note type
+       * @example VISITOR_CONCERN
+       * @enum {string}
+       */
+      type: 'VISITOR_CONCERN' | 'VISIT_OUTCOMES' | 'VISIT_COMMENT' | 'STATUS_CHANGED_REASON'
+      /**
+       * @description Note text
+       * @example Visitor is concerned that his mother in-law is coming!
+       */
+      text: string
+    }
+    /** @description Visitor on a visit */
+    VisitVisitorDto: {
+      /**
+       * Format: int64
+       * @description Person ID (NOMIS) of the visitor
+       * @example 1234
+       */
+      nomisPersonId: number
+      /**
+       * @description Whether the visitor is the contact for the visit
+       * @example true
+       */
+      visitContact?: boolean | null
+      /**
+       * @description Whether the visitor attended, if recorded
+       * @example false
+       */
+      attended?: boolean | null
+    }
+    /** @description Visitor support */
+    VisitorSupportDto: {
+      /**
+       * @description Support text description
+       * @example visually impaired assistance
+       */
+      description: string
+    }
     CancelVisitOrchestrationDto: {
       /** @description Outcome - status and text */
       cancelOutcome: components['schemas']['OutcomeDto']
@@ -1453,218 +1825,6 @@ export interface components {
        * @example Because he got covid
        */
       text?: string | null
-    }
-    ErrorResponse: {
-      /** Format: int32 */
-      status: number
-      /** Format: int32 */
-      errorCode?: number | null
-      userMessage?: string | null
-      developerMessage?: string | null
-    }
-    /** @description Contact */
-    ContactDto: {
-      /**
-       * @description Contact Name
-       * @example John Smith
-       */
-      name: string
-      /**
-       * @description Contact Phone Number
-       * @example 01234 567890
-       */
-      telephone?: string | null
-      /**
-       * @description Contact Email Address
-       * @example email@example.com
-       */
-      email?: string | null
-      /**
-       * @description The language in which your correspondence will be sent
-       * @default en
-       * @enum {string}
-       */
-      languagePreference: 'en' | 'cy'
-    }
-    /** @description Visit */
-    VisitDto: {
-      /**
-       * @description Application Reference
-       * @example dfs-wjs-eqr
-       */
-      applicationReference: string | null
-      /**
-       * @description Visit Reference
-       * @example v9-d7-ed-7u
-       */
-      reference: string
-      /**
-       * @description Prisoner Id
-       * @example AF34567G
-       */
-      prisonerId: string
-      /**
-       * @description Prison Id
-       * @example MDI
-       */
-      prisonId: string
-      /**
-       * @description Prison Name
-       * @example Moorland (HMP & YOI)
-       */
-      prisonName?: string | null
-      /**
-       * @description Session Template Reference
-       * @example v9d.7ed.7u
-       */
-      sessionTemplateReference?: string | null
-      /**
-       * @description Visit Room
-       * @example Visits Main Hall
-       */
-      visitRoom: string
-      /**
-       * @description Visit Type
-       * @example SOCIAL
-       * @enum {string}
-       */
-      visitType: 'SOCIAL'
-      /**
-       * @description Visit Status
-       * @example RESERVED
-       * @enum {string}
-       */
-      visitStatus: 'BOOKED' | 'CANCELLED'
-      /**
-       * @description Visit Sub Status
-       * @example AUTO_APPROVED
-       * @enum {string}
-       */
-      visitSubStatus:
-        'APPROVED' | 'AUTO_APPROVED' | 'REQUESTED' | 'REJECTED' | 'AUTO_REJECTED' | 'WITHDRAWN' | 'CANCELLED'
-      /**
-       * @description Outcome Status
-       * @example VISITOR_CANCELLED
-       * @enum {string|null}
-       */
-      outcomeStatus?:
-        | 'ADMINISTRATIVE_CANCELLATION'
-        | 'ADMINISTRATIVE_ERROR'
-        | 'BATCH_CANCELLATION'
-        | 'CANCELLATION'
-        | 'COMPLETED_NORMALLY'
-        | 'ESTABLISHMENT_CANCELLED'
-        | 'NOT_RECORDED'
-        | 'NO_VISITING_ORDER'
-        | 'PRISONER_CANCELLED'
-        | 'PRISONER_COMPLETED_EARLY'
-        | 'PRISONER_REFUSED_TO_ATTEND'
-        | 'TERMINATED_BY_STAFF'
-        | 'VISITOR_CANCELLED'
-        | 'VISITOR_COMPLETED_EARLY'
-        | 'VISITOR_DECLINED_ENTRY'
-        | 'VISITOR_DID_NOT_ARRIVE'
-        | 'VISITOR_FAILED_SECURITY_CHECKS'
-        | 'VISIT_ORDER_CANCELLED'
-        | 'SUPERSEDED_CANCELLATION'
-        | 'DETAILS_CHANGED_AFTER_BOOKING'
-        | 'BOOKER_CANCELLED'
-        | 'REQUESTED_VISIT_WITHDRAWN'
-        | null
-      /**
-       * @description Visit Restriction
-       * @example OPEN
-       * @enum {string}
-       */
-      visitRestriction: 'OPEN' | 'CLOSED' | 'UNKNOWN'
-      /**
-       * Format: date-time
-       * @description The date and time of the visit
-       * @example 2018-12-01T13:45:00
-       */
-      startTimestamp: string
-      /**
-       * Format: date-time
-       * @description The finishing date and time of the visit
-       * @example 2018-12-01T13:45:00
-       */
-      endTimestamp: string
-      /** @description Visit Notes */
-      visitNotes?: components['schemas']['VisitNoteDto'][] | null
-      /** @description Contact associated with the visit */
-      visitContact?: components['schemas']['ContactDto'] | null
-      /** @description List of visitors associated with the visit */
-      visitors?: components['schemas']['VisitorDto'][] | null
-      /** @description Additional support associated with the visit */
-      visitorSupport?: components['schemas']['VisitorSupportDto'] | null
-      /**
-       * Format: date-time
-       * @description The visit created date and time
-       * @example 2018-12-01T13:45:00
-       */
-      createdTimestamp: string
-      /**
-       * Format: date-time
-       * @description The visit modified date and time
-       * @example 2018-12-01T13:45:00
-       */
-      modifiedTimestamp: string
-      /**
-       * Format: date-time
-       * @description Date the visit was first booked or migrated
-       * @example 2018-12-01T13:45:00
-       */
-      firstBookedDateTime?: string | null
-      /** @description External system details associated with the visit */
-      visitExternalSystemDetails?: components['schemas']['VisitExternalSystemDetails'] | null
-    }
-    VisitExternalSystemDetails: {
-      /**
-       * @description Client name
-       * @example client_name
-       */
-      clientName?: string | null
-      /**
-       * @description Client visit reference
-       * @example Reference ID in the client system
-       */
-      clientVisitReference?: string | null
-    }
-    /** @description VisitNote */
-    VisitNoteDto: {
-      /**
-       * @description Note type
-       * @example VISITOR_CONCERN
-       * @enum {string}
-       */
-      type: 'VISITOR_CONCERN' | 'VISIT_OUTCOMES' | 'VISIT_COMMENT' | 'STATUS_CHANGED_REASON'
-      /**
-       * @description Note text
-       * @example Visitor is concerned that his mother in-law is coming!
-       */
-      text: string
-    }
-    /** @description Visitor */
-    VisitorDto: {
-      /**
-       * Format: int64
-       * @description Person ID (nomis) of the visitor
-       * @example 1234
-       */
-      nomisPersonId: number
-      /**
-       * @description true if visitor is the contact for the visit otherwise false
-       * @example true
-       */
-      visitContact?: boolean | null
-    }
-    /** @description Visitor support */
-    VisitorSupportDto: {
-      /**
-       * @description Support text description
-       * @example visually impaired assistance
-       */
-      description: string
     }
     ApplicationValidationErrorResponse: {
       /** Format: int32 */
@@ -1788,6 +1948,20 @@ export interface components {
       /** @description allow over booking */
       allowOverBooking: boolean
     }
+    /** @description Visitor */
+    VisitorDto: {
+      /**
+       * Format: int64
+       * @description Person ID (nomis) of the visitor
+       * @example 1234
+       */
+      nomisPersonId: number
+      /**
+       * @description true if visitor is the contact for the visit otherwise false
+       * @example true
+       */
+      visitContact?: boolean | null
+    }
     /** @description Visit */
     ApplicationDto: {
       /**
@@ -1815,7 +1989,7 @@ export interface components {
        * @example SOCIAL
        * @enum {string}
        */
-      visitType: 'SOCIAL'
+      visitType: 'SOCIAL' | 'SOCIAL_VIDEO'
       /**
        * @description Visit Restriction
        * @example OPEN
@@ -2007,9 +2181,32 @@ export interface components {
       /** Format: int32 */
       messagesFoundCount: number
     }
+    RetryDlqMessagesBody: {
+      messageIds: string[]
+    }
+    RetryDlqMessagesResult: {
+      /** Format: int32 */
+      messagesFoundCount: number
+      /** Format: int32 */
+      messagesRetriedCount: number
+      retriedMessageIds: string[]
+      notFoundMessageIds: string[]
+    }
     PurgeQueueResult: {
       /** Format: int32 */
       messagesFoundCount: number
+    }
+    DeleteDlqMessagesBody: {
+      messageIds: string[]
+    }
+    DeleteDlqMessagesResult: {
+      /** Format: int32 */
+      messagesFoundCount: number
+      /** Format: int32 */
+      messagesDeletedCount: number
+      deletedMessageIds: string[]
+      notFoundMessageIds: string[]
+      failedMessageIds: string[]
     }
     /** @description Update a booker prisoner's prison code. */
     UpdateRegisteredPrisonerPrisonDto: {
@@ -2303,6 +2500,16 @@ export interface components {
        */
       languagePreference: 'en' | 'cy'
     }
+    BookerPrisonerRegistrationErrorResponse: {
+      /** Format: int32 */
+      status: number
+      /** Format: int32 */
+      errorCode?: number | null
+      userMessage?: string | null
+      developerMessage?: string | null
+      /** @enum {string} */
+      validationError: 'PRISONER_ALREADY_REGISTERED_AGAINST_BOOKER' | 'FAILED_REGISTRATION'
+    }
     /** @description Details to register a prisoner to a booker. */
     RegisterPrisonerForBookerDto: {
       /**
@@ -2553,6 +2760,40 @@ export interface components {
        */
       active: boolean
     }
+    EventAuditAttributeDto: {
+      /**
+       * @description Name of the attribute associated with the event audit
+       * @example AUTO_REJECTION_REASON
+       * @enum {string}
+       */
+      attributeName:
+        | 'AUTO_REJECTION_REASON'
+        | 'MANUAL_REJECTION_REASON'
+        | 'PAIRED_VISIT_REFERENCE'
+        | 'OLD_PRISONER_NUMBER'
+        | 'NEW_PRISONER_NUMBER'
+        | 'VISIT_UPDATE_OLD_RESTRICTION'
+        | 'VISIT_UPDATE_NEW_RESTRICTION'
+        | 'VISIT_UPDATE_VISITORS_ADDED'
+        | 'VISIT_UPDATE_VISITORS_REMOVED'
+        | 'VISIT_UPDATE_SLOT_CHANGED_OLD_SESSION_TEMPLATE_REFERENCE'
+        | 'VISIT_UPDATE_SLOT_CHANGED_OLD_START_DATE'
+        | 'VISIT_UPDATE_SLOT_CHANGED_OLD_START_TIME'
+        | 'VISIT_UPDATE_SLOT_CHANGED_OLD_END_DATE'
+        | 'VISIT_UPDATE_SLOT_CHANGED_OLD_END_TIME'
+        | 'VISIT_UPDATE_SLOT_CHANGED_NEW_SESSION_TEMPLATE_REFERENCE'
+        | 'VISIT_UPDATE_SLOT_CHANGED_NEW_START_DATE'
+        | 'VISIT_UPDATE_SLOT_CHANGED_NEW_START_TIME'
+        | 'VISIT_UPDATE_SLOT_CHANGED_NEW_END_DATE'
+        | 'VISIT_UPDATE_SLOT_CHANGED_NEW_END_TIME'
+        | 'VISIT_UPDATE_ADDITIONAL_INFO_UPDATED'
+        | 'VISIT_UPDATE_CONTACT_INFO_UPDATED'
+      /**
+       * @description Value of the attribute associated with the event audit
+       * @example Transfer
+       */
+      attributeValue: string
+    }
     /** @description Event Audit with actioned by user's full name populated */
     EventAuditOrchestrationDto: {
       /**
@@ -2612,10 +2853,12 @@ export interface components {
       text?: string | null
       /**
        * Format: date-time
-       * @description event creat date and time
+       * @description event creation date and time
        * @example 2018-12-01T13:45:00
        */
       createTimestamp: string
+      /** @description Additional Audit attributes */
+      auditAttributes: components['schemas']['EventAuditAttributeDto'][]
     }
     /** @description Offender restriction */
     OffenderRestrictionDto: {
@@ -2770,14 +3013,22 @@ export interface components {
        * @example RESERVED
        * @enum {string}
        */
-      visitStatus: 'BOOKED' | 'CANCELLED'
+      visitStatus: 'BOOKED' | 'CANCELLED' | 'COMPLETED'
       /**
        * @description Visit Sub Status
        * @example AUTO_APPROVED
        * @enum {string}
        */
       visitSubStatus:
-        'APPROVED' | 'AUTO_APPROVED' | 'REQUESTED' | 'REJECTED' | 'AUTO_REJECTED' | 'WITHDRAWN' | 'CANCELLED'
+        | 'APPROVED'
+        | 'AUTO_APPROVED'
+        | 'REQUESTED'
+        | 'REJECTED'
+        | 'AUTO_REJECTED'
+        | 'WITHDRAWN'
+        | 'CANCELLED'
+        | 'CONDUCTED'
+        | 'NOT_CONDUCTED'
       /**
        * @description Outcome Status
        * @example VISITOR_CANCELLED
@@ -2851,6 +3102,8 @@ export interface components {
        * @enum {string|null}
        */
       skipAlertsAndRestrictionReason?: 'PRISONER_RELEASED' | 'PRISONER_TRANSFERRED' | 'VISIT_IN_PAST' | null
+      /** @description Additional attendance details, if recorded */
+      attendanceDetails?: components['schemas']['VisitAttendanceDetailsDto'] | null
     }
     /** @description Visit notification details */
     VisitContactDto: {
@@ -2963,12 +3216,17 @@ export interface components {
       restrictions: components['schemas']['RestrictionDto'][]
       /** @description Primary address for the contact or the first address if no primary address available, null if address list is empty */
       primaryAddress?: components['schemas']['AddressDto'] | null
+      /**
+       * @description Whether the visitor attended; null if not recorded
+       * @example false
+       */
+      attended?: boolean | null
     }
     /**
      * @description To filter visits by status
      * @example BOOKED
      */
-    visitStatus: ('BOOKED' | 'CANCELLED')[]
+    visitStatus: ('BOOKED' | 'CANCELLED' | 'COMPLETED')[]
     /**
      * @description Visit Restriction(s) - OPEN / CLOSED / UNKNOWN
      * @example OPEN
@@ -3034,14 +3292,22 @@ export interface components {
        * @example BOOKED
        * @enum {string}
        */
-      visitStatus: 'BOOKED' | 'CANCELLED'
+      visitStatus: 'BOOKED' | 'CANCELLED' | 'COMPLETED'
       /**
        * @description Visit Sub Status
        * @example REQUESTED
        * @enum {string}
        */
       visitSubStatus:
-        'APPROVED' | 'AUTO_APPROVED' | 'REQUESTED' | 'REJECTED' | 'AUTO_REJECTED' | 'WITHDRAWN' | 'CANCELLED'
+        | 'APPROVED'
+        | 'AUTO_APPROVED'
+        | 'REQUESTED'
+        | 'REJECTED'
+        | 'AUTO_REJECTED'
+        | 'WITHDRAWN'
+        | 'CANCELLED'
+        | 'CONDUCTED'
+        | 'NOT_CONDUCTED'
     }
     PageVisitDto: {
       /** Format: int32 */
@@ -3324,7 +3590,7 @@ export interface components {
        * @example SOCIAL
        * @enum {string}
        */
-      visitType: 'SOCIAL'
+      visitType: 'SOCIAL' | 'SOCIAL_VIDEO'
       /**
        * @description Session vo restriction
        * @enum {string}
@@ -3432,7 +3698,7 @@ export interface components {
        * @example Social
        * @enum {string}
        */
-      visitType: 'SOCIAL'
+      visitType: 'SOCIAL' | 'SOCIAL_VIDEO'
       /** @description Determines behaviour of location groups. True will mean the location groups are inclusive, false means they are exclusive. */
       areLocationGroupsInclusive: boolean
       /**
@@ -3695,7 +3961,7 @@ export interface components {
        * @example Social
        * @enum {string}
        */
-      visitType: 'SOCIAL'
+      visitType: 'SOCIAL' | 'SOCIAL_VIDEO'
       /** @description Determines behaviour of location groups. True will mean the location groups are inclusive, false means they are exclusive. */
       areLocationGroupsInclusive: boolean
       /**
@@ -3739,6 +4005,15 @@ export interface components {
         [key: string]: unknown
       }
       messageId: string
+      /** Format: int32 */
+      approximateReceiveCount?: number | null
+    }
+    SearchDlqResult: {
+      /** Format: int32 */
+      messagesFoundCount: number
+      /** Format: int32 */
+      messagesReturnedCount: number
+      messages: components['schemas']['DlqMessage'][]
     }
     GetDlqResult: {
       /** Format: int32 */
@@ -3939,14 +4214,22 @@ export interface components {
        * @example BOOKED
        * @enum {string}
        */
-      visitStatus: 'BOOKED' | 'CANCELLED'
+      visitStatus: 'BOOKED' | 'CANCELLED' | 'COMPLETED'
       /**
        * @description Visit Sub Status
        * @example AUTO_APPROVED
        * @enum {string}
        */
       visitSubStatus:
-        'APPROVED' | 'AUTO_APPROVED' | 'REQUESTED' | 'REJECTED' | 'AUTO_REJECTED' | 'WITHDRAWN' | 'CANCELLED'
+        | 'APPROVED'
+        | 'AUTO_APPROVED'
+        | 'REQUESTED'
+        | 'REJECTED'
+        | 'AUTO_REJECTED'
+        | 'WITHDRAWN'
+        | 'CANCELLED'
+        | 'CONDUCTED'
+        | 'NOT_CONDUCTED'
       /**
        * @description Outcome Status
        * @example VISITOR_CANCELLED
@@ -4269,20 +4552,28 @@ export interface components {
        * @example SOCIAL
        * @enum {string}
        */
-      visitType: 'SOCIAL'
+      visitType: 'SOCIAL' | 'SOCIAL_VIDEO'
       /**
        * @description Visit Status
        * @example BOOKED
        * @enum {string}
        */
-      visitStatus: 'BOOKED' | 'CANCELLED'
+      visitStatus: 'BOOKED' | 'CANCELLED' | 'COMPLETED'
       /**
        * @description Visit Sub Status
        * @example APPROVED
        * @enum {string}
        */
       visitSubStatus:
-        'APPROVED' | 'AUTO_APPROVED' | 'REQUESTED' | 'REJECTED' | 'AUTO_REJECTED' | 'WITHDRAWN' | 'CANCELLED'
+        | 'APPROVED'
+        | 'AUTO_APPROVED'
+        | 'REQUESTED'
+        | 'REJECTED'
+        | 'AUTO_REJECTED'
+        | 'WITHDRAWN'
+        | 'CANCELLED'
+        | 'CONDUCTED'
+        | 'NOT_CONDUCTED'
       /**
        * @description Visit Restriction
        * @example OPEN
@@ -4303,6 +4594,8 @@ export interface components {
       endTimestamp: string
       /** @description List of visitors associated with the visit */
       visitors?: components['schemas']['VisitorSummaryDto'][] | null
+      /** @description Additional attendance details, if recorded */
+      attendanceDetails?: components['schemas']['VisitAttendanceDetailsDto'] | null
     }
     /** @description Full Visitor details */
     VisitorSummaryDto: {
@@ -4322,6 +4615,11 @@ export interface components {
        * @example Smith
        */
       lastName?: string | null
+      /**
+       * @description Whether the visitor attended; null if not recorded
+       * @example false
+       */
+      attended?: boolean | null
     }
     VisitOrderHistoryAttributesDto: {
       /**
@@ -4613,6 +4911,68 @@ export interface components {
 }
 export type $defs = Record<string, never>
 export interface operations {
+  recordVisitAttendance: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        reference: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RecordVisitAttendanceDto']
+      }
+    }
+    responses: {
+      /** @description Attendance recorded */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['VisitDto']
+        }
+      }
+      /** @description Invalid attendance or visit not eligible for completion */
+      400: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Unauthorized to access this endpoint */
+      401: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Incorrect permissions to record attendance */
+      403: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+      /** @description Visit not found */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
   cancelVisit: {
     parameters: {
       query?: never
@@ -5330,6 +5690,32 @@ export interface operations {
       }
     }
   }
+  retryDlqMessages: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        dlqName: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RetryDlqMessagesBody']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['RetryDlqMessagesResult']
+        }
+      }
+    }
+  }
   retryAllDlqs: {
     parameters: {
       query?: never
@@ -5368,6 +5754,32 @@ export interface operations {
         }
         content: {
           '*/*': components['schemas']['PurgeQueueResult']
+        }
+      }
+    }
+  }
+  deleteDlqMessages: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        dlqName: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DeleteDlqMessagesBody']
+      }
+    }
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['DeleteDlqMessagesResult']
         }
       }
     }
@@ -6541,7 +6953,7 @@ export interface operations {
           [name: string]: unknown
         }
         content: {
-          'application/json': 'FAILED_REGISTRATION'
+          'application/json': components['schemas']['BookerPrisonerRegistrationErrorResponse']
         }
       }
     }
@@ -7388,80 +7800,6 @@ export interface operations {
       }
     }
   }
-  getVisitSessions: {
-    parameters: {
-      query: {
-        /**
-         * @description Query by NOMIS Prison Identifier
-         * @example MDI
-         */
-        prisonId: string
-        /**
-         * @description Filter results by prisoner id
-         * @example A12345DC
-         */
-        prisonerId?: string
-        /**
-         * @description Override the default minimum number of days notice from the current date
-         * @example 2
-         */
-        min?: number
-        /**
-         * @description Override the default maximum number of days to book-ahead from the current date
-         * @example 28
-         */
-        max?: number
-        /**
-         * @description Username for the user making the request. Used to exclude user's pending applications from session capacity count. Optional, ignored if not passed in.
-         * @example user-1
-         */
-        username?: string
-        /**
-         * @description user type for the session
-         * @example STAFF
-         */
-        userType?: 'STAFF' | 'PUBLIC'
-        /**
-         * @description Age of the youngest visitor
-         * @example 18
-         */
-        youngestVisitorAge?: number
-      }
-      header?: never
-      path?: never
-      cookie?: never
-    }
-    requestBody?: never
-    responses: {
-      /** @description Visit session information returned */
-      200: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          '*/*': components['schemas']['VisitSessionDto'][]
-        }
-      }
-      /** @description Incorrect request to Get visit sessions */
-      400: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-      /** @description Unauthorized to access this endpoint */
-      401: {
-        headers: {
-          [name: string]: unknown
-        }
-        content: {
-          'application/json': components['schemas']['ErrorResponse']
-        }
-      }
-    }
-  }
   getVisitSession: {
     parameters: {
       query: {
@@ -7579,7 +7917,7 @@ export interface operations {
       }
     }
   }
-  getAvailableVisitSessions: {
+  getAvailableVisitSessionsForPublic: {
     parameters: {
       query: {
         /**
@@ -7593,10 +7931,10 @@ export interface operations {
          */
         prisonerId: string
         /**
-         * @description List of visitors who require visit sessions
+         * @description comma separated list of visitors who require visit sessions
          * @example 4729510,4729220
          */
-        visitors?: number[]
+        visitors: number[]
         /**
          * @description The current application reference to be excluded from capacity count and double booking
          * @example dfs-wjs-eqr
@@ -7607,11 +7945,6 @@ export interface operations {
          * @example user-1
          */
         username?: string
-        /**
-         * @description user type for the session
-         * @example PUBLIC
-         */
-        userType?: 'STAFF' | 'PUBLIC'
         /**
          * @description Age of the youngest visitor
          * @example 18
@@ -7721,7 +8054,7 @@ export interface operations {
       }
     }
   }
-  getAvailableVisitSessions_1: {
+  getAvailableVisitSessionsForPvb: {
     parameters: {
       query: {
         /**
@@ -7734,44 +8067,6 @@ export interface operations {
          * @example A12345DC
          */
         prisonerId: string
-        /**
-         * @description Filter sessions by session restriction - OPEN or CLOSED, if prisoner has CLOSED it will use that
-         * @example CLOSED
-         */
-        sessionRestriction?: 'OPEN' | 'CLOSED'
-        /**
-         * @description List of visitors who require visit sessions
-         * @example 4729510,4729220
-         */
-        visitors?: number[]
-        /** @description Defaults to true if not passed. If true, will not return visit times that clash with higher priority legal or medical appointments. */
-        withAppointmentsCheck?: boolean
-        /**
-         * @description The current application reference to be excluded from capacity count and double booking
-         * @example dfs-wjs-eqr
-         */
-        excludedApplicationReference?: string
-        /** @description For PVB only. Allows service to advance the opening session slot booking window by n days on top of any other overrides. Defaults to 0 if not passed. */
-        pvbAdvanceFromDateByDays?: number
-        /** @description minimum override in days for opening session slot booking window, E.g. 2 will set min booking window to today + 2 days */
-        fromDateOverride?: number
-        /** @description maximum override in days for closing session slot booking window, E.g. 28 will set max booking window to today + 28 days */
-        toDateOverride?: number
-        /**
-         * @description Username for the user making the request. Used to exclude user's pending applications from session capacity count. Optional, ignored if not passed in.
-         * @example user-1
-         */
-        username?: string
-        /**
-         * @description user type for the session
-         * @example PUBLIC
-         */
-        userType?: 'STAFF' | 'PUBLIC'
-        /**
-         * @description Age of the youngest visitor
-         * @example 18
-         */
-        youngestVisitorAge?: number
       }
       header?: never
       path?: never
@@ -7857,7 +8152,7 @@ export interface operations {
       }
     }
   }
-  getVisitSessionsAndSchedule: {
+  getVisitSessionsAndScheduleForStaff: {
     parameters: {
       query: {
         /**
@@ -7972,6 +8267,31 @@ export interface operations {
         }
         content: {
           'application/json': components['schemas']['ErrorResponse']
+        }
+      }
+    }
+  }
+  searchDlqMessages: {
+    parameters: {
+      query?: {
+        filter?: string
+        maxMessages?: number
+      }
+      header?: never
+      path: {
+        dlqName: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          '*/*': components['schemas']['SearchDlqResult']
         }
       }
     }
