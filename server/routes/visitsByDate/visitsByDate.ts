@@ -116,7 +116,12 @@ export default function routes({
       errors: req.flash('errors'),
       messages: req.flash('messages'),
       formValues: getFlashFormValues(req),
-      dateTabs: getDateTabs({ selectedDate: selectedDateString, firstTabDate: firstTabDateString, numberOfTabs: 3 }),
+      dateTabs: getDateTabs({
+        selectedDate: selectedDateString,
+        firstTabDate: firstTabDateString,
+        numberOfTabs: 3,
+        path: '/visits',
+      }),
       selectedDateString,
       sessionSchedule,
       sessionsSideNav,

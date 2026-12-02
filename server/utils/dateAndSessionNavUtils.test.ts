@@ -99,7 +99,9 @@ describe('getDateTabs', () => {
     } = testData
 
     it(description, () => {
-      expect(getDateTabs({ selectedDate, firstTabDate, numberOfTabs, defaultDate })).toStrictEqual(expected)
+      expect(getDateTabs({ selectedDate, firstTabDate, numberOfTabs, defaultDate, path: '/visits' })).toStrictEqual(
+        expected,
+      )
     })
   })
 })

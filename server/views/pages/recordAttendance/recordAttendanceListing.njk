@@ -17,8 +17,20 @@
         {{ mojAlert(message) }}
       {% endfor %}
 
+      {% include "partials/errorSummary.njk" %}
+
       <h1 class="govuk-heading-l">{{ pageHeaderTitle }}</h1>
+
+      {% include "partials/dateSubNavigation.njk" %}
 
     </div>
   </div>
+
+  <h2 class="govuk-heading-m">
+    {{- selectedDate | formatDate("EEEE d MMMM yyyy") -}}
+  </h2>
+{% endblock %}
+
+{% block pageScripts %}
+  <script src="/assets/dateSubNavDatePicker.js"></script>
 {% endblock %}

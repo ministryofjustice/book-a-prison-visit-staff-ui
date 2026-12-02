@@ -16,11 +16,13 @@ export const getDateTabs = ({
   firstTabDate,
   numberOfTabs,
   defaultDate = new Date(),
+  path,
 }: {
   selectedDate: string
   firstTabDate: string
   numberOfTabs: number
   defaultDate?: Date
+  path: string
 }): {
   text: string
   href: string
@@ -39,7 +41,7 @@ export const getDateTabs = ({
     }).toString()
     const item = {
       text: format(dateToUse, 'EEEE d MMMM yyyy'),
-      href: `/visits?${queryParams}`,
+      href: `${path}?${queryParams}`,
       active: dateCheck === selectedDate,
     }
 
