@@ -50,6 +50,7 @@ test.describe('Process a visit Request', () => {
           actionedByFullName: null,
           userType: 'PUBLIC',
           createTimestamp: '2022-01-01T09:00:00',
+          auditAttributes: [],
         },
       ],
     })
@@ -100,6 +101,7 @@ test.describe('Process a visit Request', () => {
           actionedByFullName: null,
           userType: 'PUBLIC',
           createTimestamp: '2022-01-01T09:00:00',
+          auditAttributes: [],
         },
       ],
     })

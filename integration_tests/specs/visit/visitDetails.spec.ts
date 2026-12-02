@@ -38,6 +38,7 @@ test.describe('Visit details page', () => {
       actionedByFullName: 'User Two',
       userType: 'STAFF',
       createTimestamp: '2022-01-01T15:30:00',
+      auditAttributes: [],
     })
 
     await orchestrationApi.stubGetVisitDetailed(visitDetails)
