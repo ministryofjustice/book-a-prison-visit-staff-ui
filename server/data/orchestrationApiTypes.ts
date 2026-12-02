@@ -129,3 +129,6 @@ export type StaffUsernameDto = components['schemas']['StaffUsernameDto']
 export type VisitorInfoDto = components['schemas']['VisitorInfoDto']
 export type VisitorRequestsCountByPrisonCodeDto = components['schemas']['VisitorRequestsCountByPrisonCodeDto']
 export type VisitorRequestForReviewDto = components['schemas']['SingleVisitorRequestForReviewDto']
+
+// Record attendance
+export type RecordVisitAttendanceDto = components['schemas']['RecordVisitAttendanceDto']
