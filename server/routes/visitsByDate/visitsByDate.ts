@@ -11,6 +11,7 @@ import type { Services } from '../../services'
 import { getFlashFormValues } from '../visitorUtils'
 import { Visit, VisitPreview, VisitRestriction } from '../../data/orchestrationApiTypes'
 import { DateFormats } from '../../constants/dateFormats'
+import { MOJ_DATE_PICKER_DATE } from '../validationChecks'
 
 export default function routes({
   auditService,
@@ -135,12 +136,13 @@ export default function routes({
   })
 
   router.post('/', async (req, res) => {
-    await body('date')
+    await body('date', 'Enter a valid date')
       .trim()
+      .matches(MOJ_DATE_PICKER_DATE)
+      .bail()
       .custom(value => {
         return isValid(parse(value, 'd/M/yyyy', new Date()))
       })
-      .withMessage('Enter a valid date')
       .run(req)
 
     const errors = validationResult(req)

@@ -2,6 +2,8 @@ export const TEXT_INPUT_SINGLE_LINE_REGEX = /^[A-Za-zÀ-ÖØ-öø-ÿ0-9\p{P}\p{S
 
 const BOOKER_REFERENCE_REGEX = /^[a-z]{4}-[a-z]{4}-[a-z]{4}$/
 
+export const MOJ_DATE_PICKER_DATE = /^\d{1,2}\/\d{1,2}\/\d{4}$/
+
 const PRISON_NUMBER_REGEX = /^[A-Z][0-9]{4}[A-Z]{2}$/
 
 const VISIT_REFERENCE_REGEX = /^[a-z]{2}-[a-z]{2}-[a-z]{2}-[a-z]{2}$/

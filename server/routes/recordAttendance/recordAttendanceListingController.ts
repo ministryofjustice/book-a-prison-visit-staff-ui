@@ -3,6 +3,7 @@ import { RequestHandler } from 'express'
 import { body, matchedData, query, ValidationChain, validationResult } from 'express-validator'
 import { getDateTabs } from '../../utils/dateAndSessionNavUtils'
 import { DateFormats } from '../../constants/dateFormats'
+import { MOJ_DATE_PICKER_DATE } from '../validationChecks'
 
 type RecordAttendanceQuery = {
   selectedDate?: string
@@ -78,6 +79,9 @@ export default class RecordAttendanceListingController {
     return [
       body('date')
         .trim()
+        .matches(MOJ_DATE_PICKER_DATE)
+        .withMessage('Enter a valid date')
+        .bail()
         .custom(value => {
           const date = parse(value, 'd/M/yyyy', new Date())
           if (!isValid(date)) {

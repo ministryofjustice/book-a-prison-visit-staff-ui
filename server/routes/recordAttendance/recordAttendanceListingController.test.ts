@@ -219,42 +219,60 @@ describe('RecordAttendanceListingController - record visit attendance', () => {
     })
 
     describe('Validation errors', () => {
-      const invalidDateError: FieldValidationError = {
+      const error = {
         location: 'body',
-        msg: 'Enter a valid date',
         path: 'date',
         type: 'field',
-        value: 'invalid-date',
-      }
-
-      const futureDateError: FieldValidationError = {
-        location: 'body',
-        msg: 'The date cannot be in the future',
-        path: 'date',
-        type: 'field',
-        value: '02/12/2026',
-      }
+      } as FieldValidationError
 
       it('should set error and redirect to back listing page for an invalid date', () => {
+        const expectedError: FieldValidationError = {
+          ...error,
+          msg: 'Enter a valid date',
+          value: 'invalid-date',
+        }
         return request(app)
           .post(url)
           .send({ date: ' invalid-date ' })
           .expect(302)
           .expect('Location', url)
           .expect(() => {
-            expect(flashProvider).toHaveBeenCalledWith('errors', [invalidDateError])
+            expect(flashProvider).toHaveBeenCalledWith('errors', [expectedError])
             expect(flashProvider).toHaveBeenCalledWith('formValues', { date: 'invalid-date' })
           })
       })
 
+      it('should set error and redirect to back listing page for a date not matching expected pattern', () => {
+        const expectedError: FieldValidationError = {
+          ...error,
+          msg: 'Enter a valid date',
+          value: '1/2/26',
+        }
+        return request(app)
+          .post(url)
+          .send({ date: ' 1/2/26 ' })
+          .expect(302)
+          .expect('Location', url)
+          .expect(() => {
+            expect(flashProvider).toHaveBeenCalledWith('errors', [expectedError])
+            expect(flashProvider).toHaveBeenCalledWith('formValues', { date: '1/2/26' })
+          })
+      })
+
       it('should set error and redirect to back listing page for a future date', () => {
+        const expectedError: FieldValidationError = {
+          ...error,
+          msg: 'The date cannot be in the future',
+
+          value: '02/12/2026',
+        }
         return request(app)
           .post(url)
           .send({ date: ' 02/12/2026 ' })
           .expect(302)
           .expect('Location', url)
           .expect(() => {
-            expect(flashProvider).toHaveBeenCalledWith('errors', [futureDateError])
+            expect(flashProvider).toHaveBeenCalledWith('errors', [expectedError])
             expect(flashProvider).toHaveBeenCalledWith('formValues', { date: '02/12/2026' })
           })
       })

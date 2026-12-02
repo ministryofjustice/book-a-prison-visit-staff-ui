@@ -632,4 +632,10 @@ describe('POST /visits', () => {
 
     return request(app).post('/visits').send(`date=${date}`).expect(302).expect('location', '/visits')
   })
+
+  it('should redirect to the current date on the visits page for date not matching expected pattern', () => {
+    const date = '1/2/26'
+
+    return request(app).post('/visits').send(`date=${date}`).expect(302).expect('location', '/visits')
+  })
 })
