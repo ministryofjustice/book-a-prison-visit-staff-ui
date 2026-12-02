@@ -162,5 +162,9 @@ export function registerNunjucks(app?: express.Express): Environment {
     return formatStartToEndTime(startTime, endTime)
   })
 
+  njkEnv.addFilter('roundToNearest5', (value: number) => {
+    return Math.round(value / 5) * 5
+  })
+
   return njkEnv
 }

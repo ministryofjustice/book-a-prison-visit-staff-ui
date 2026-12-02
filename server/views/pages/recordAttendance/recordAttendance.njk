@@ -296,7 +296,7 @@
           classes: "govuk-!-display-inline-block"
         },
         items: minuteOptions,
-        value: startTimeMinutes.toString().padStart(2, "0"),
+        value: (startTimeMinutes | roundToNearest5).toString().padStart(2, "0"),
         label: {
           text: "Minute"
         }
@@ -337,7 +337,7 @@
           classes: "govuk-!-display-inline-block"
         },
         items: minuteOptions,
-        value: endTimeMinutes.toString().padStart(2, "0"),
+        value: (endTimeMinutes | roundToNearest5).toString().padStart(2, "0"),
         label: {
           text: "Minute"
         }

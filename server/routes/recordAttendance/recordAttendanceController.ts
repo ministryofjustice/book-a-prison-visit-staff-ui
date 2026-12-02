@@ -1,13 +1,16 @@
 import { RequestHandler } from 'express'
 import { parseISO } from 'date-fns'
-import TestData from '../testutils/testData'
+import { VisitService } from '../../services'
+import { VisitReferenceParams } from '../../@types/requestTypes'
 
 export default class RecordAttendanceController {
-  public constructor() {}
+  public constructor(private readonly visitService: VisitService) {}
 
-  public view(): RequestHandler {
+  public view(): RequestHandler<VisitReferenceParams> {
     return async (req, res) => {
-      const visitBookingDetails = TestData.visitBookingDetails()
+      const { reference } = req.params
+
+      const visitBookingDetails = await this.visitService.getVisitDetailed({ reference })
       const startTime = parseISO(visitBookingDetails.startTimestamp)
       const endTime = parseISO(visitBookingDetails.endTimestamp)
 
@@ -16,7 +19,7 @@ export default class RecordAttendanceController {
         visitors: visitBookingDetails.visitors,
         startTimeHours: startTime.getHours(),
         startTimeMinutes: startTime.getMinutes(),
-        endTimeHours: 13,
+        endTimeHours: endTime.getHours(),
         endTimeMinutes: endTime.getMinutes(),
       })
     }

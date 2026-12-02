@@ -1,8 +1,3 @@
-const recordAttendanceRadio = document.querySelector('.attendance-radios')
-const completionCircumstances = document.querySelector('.completion-circumstances-radios')
-
-const completionCircumstancesDivider = completionCircumstances.getElementsByClassName('govuk-radios__divider')[0]
-
 function uncheckInput(input) {
   if (!input) return
   input.parentElement.classList.add('govuk-!-display-none')
@@ -27,9 +22,11 @@ function showHideRelatedOptions(showOptionsKeys, optionsContainer) {
     const inputKeys = input.getAttribute('data-option-for').split('|')
     if (showKeys.some(key => inputKeys.indexOf(key) !== -1)) {
       input.parentElement.classList.remove('govuk-!-display-none')
+      input.removeAttribute('aria-hidden')
     } else {
       uncheckInput(input)
       input.parentElement.classList.add('govuk-!-display-none')
+      input.setAttribute('aria-hidden', 'true')
     }
   }
 
@@ -51,10 +48,14 @@ function showHideRelatedControls(showControlsKeys) {
   }
 }
 
+const recordAttendanceRadio = document.querySelector('.attendance-radios')
+const completionCircumstances = document.querySelector('.completion-circumstances-radios')
+const completionCircumstancesDivider = completionCircumstances.getElementsByClassName('govuk-radios__divider')[0]
 
 function toggleCompletionCircumstances(event) {
   showHideRelatedOptions(event.target.getAttribute("data-show-options"), completionCircumstances)
 
+  // Divider handles as an unexception as unable to add classes or attributes directly in the GOV.UK component.
   if (event.target.value == 'attended') {
     completionCircumstancesDivider.classList.add('govuk-!-display-none')
   } else {
