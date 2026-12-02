@@ -225,24 +225,7 @@ describe('RecordAttendanceListingController - record visit attendance', () => {
         type: 'field',
       } as FieldValidationError
 
-      it('should set error and redirect to back listing page for an invalid date', () => {
-        const expectedError: FieldValidationError = {
-          ...error,
-          msg: 'Enter a valid date',
-          value: 'invalid-date',
-        }
-        return request(app)
-          .post(url)
-          .send({ date: ' invalid-date ' })
-          .expect(302)
-          .expect('Location', url)
-          .expect(() => {
-            expect(flashProvider).toHaveBeenCalledWith('errors', [expectedError])
-            expect(flashProvider).toHaveBeenCalledWith('formValues', { date: 'invalid-date' })
-          })
-      })
-
-      it('should set error and redirect to back listing page for a date not matching expected pattern', () => {
+      it('should set error and redirect to back listing page for a date with an invalid format', () => {
         const expectedError: FieldValidationError = {
           ...error,
           msg: 'Enter a valid date',
@@ -256,6 +239,23 @@ describe('RecordAttendanceListingController - record visit attendance', () => {
           .expect(() => {
             expect(flashProvider).toHaveBeenCalledWith('errors', [expectedError])
             expect(flashProvider).toHaveBeenCalledWith('formValues', { date: '1/2/26' })
+          })
+      })
+
+      it('should set error and redirect to back listing page for an invalid date', () => {
+        const expectedError: FieldValidationError = {
+          ...error,
+          msg: 'Enter a valid date',
+          value: '31/02/2026',
+        }
+        return request(app)
+          .post(url)
+          .send({ date: ' 31/02/2026 ' })
+          .expect(302)
+          .expect('Location', url)
+          .expect(() => {
+            expect(flashProvider).toHaveBeenCalledWith('errors', [expectedError])
+            expect(flashProvider).toHaveBeenCalledWith('formValues', { date: '31/02/2026' })
           })
       })
 

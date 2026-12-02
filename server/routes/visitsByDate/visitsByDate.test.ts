@@ -628,7 +628,7 @@ describe('POST /visits', () => {
   })
 
   it('should redirect to the current date on the visits page for an invalid date', () => {
-    const date = 'X/Y/20D2'
+    const date = '31/02/2026'
 
     return request(app).post('/visits').send(`date=${date}`).expect(302).expect('location', '/visits')
   })
