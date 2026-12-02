@@ -1,7 +1,7 @@
 const viewAnotherDateToggle = document.querySelector('.bapv-another-date__toggle button')
 const datePicker = document.querySelector('.bapv-another-date__form')
 
-if (viewAnotherDateToggle) {
+if (viewAnotherDateToggle && datePicker) {
   function toggleDatePicker(event) {
     event.preventDefault()
 
@@ -19,6 +19,6 @@ if (viewAnotherDateToggle) {
 
   if (document.querySelector('.govuk-error-summary') !== null) {
     viewAnotherDateToggle.setAttribute('aria-expanded', 'true')
-    document.querySelector('.bapv-another-date__form').classList.remove('moj-js-hidden')
+    datePicker.classList.remove('moj-js-hidden')
   }
 }
