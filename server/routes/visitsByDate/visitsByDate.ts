@@ -1,11 +1,17 @@
 import { Router } from 'express'
-import { body, validationResult, oneOf } from 'express-validator'
-import { isFuture, isToday } from 'date-fns'
+import { body, matchedData, validationResult } from 'express-validator'
+import { format, isFuture, isToday, isValid, parse } from 'date-fns'
 import { getParsedDateFromQueryString } from '../../utils/utils'
-import { getDateTabs, getSelectedOrDefaultSessionSchedule, getSessionsSideNav } from './visitsUtils'
+import {
+  getDateTabs,
+  getSelectedOrDefaultSessionSchedule,
+  getSessionsSideNav,
+} from '../../utils/dateAndSessionNavUtils'
 import type { Services } from '../../services'
 import { getFlashFormValues } from '../visitorUtils'
 import { Visit, VisitPreview, VisitRestriction } from '../../data/orchestrationApiTypes'
+import { DateFormats } from '../../constants/dateFormats'
+import { MOJ_DATE_PICKER_DATE } from '../validationChecks'
 
 export default function routes({
   auditService,
@@ -33,20 +39,20 @@ export default function routes({
     ])
 
     // identify if a session schedule has been selected or can be defaulted
-    const sessionSchedule = getSelectedOrDefaultSessionSchedule(
-      sessionSchedulesForDay,
-      selectedSessionReference,
+    const sessionSchedule = getSelectedOrDefaultSessionSchedule({
+      sessionSchedule: sessionSchedulesForDay,
+      sessionReference: selectedSessionReference,
       unknownVisits,
-    )
+    })
 
     // side nav comprises sessions in schedule and those derived from 'unknown' visits
-    const sessionsSideNav = getSessionsSideNav(
-      sessionSchedulesForDay,
+    const sessionsSideNav = getSessionsSideNav({
+      sessionSchedule: sessionSchedulesForDay,
       unknownVisits,
-      selectedDateString,
-      firstTabDateString,
-      sessionSchedule?.sessionTemplateReference || selectedSessionReference,
-    )
+      selectedDate: selectedDateString,
+      firstTabDate: firstTabDateString,
+      selectedReference: sessionSchedule?.sessionTemplateReference || selectedSessionReference,
+    })
 
     // data structure for any possible set of visits
     const visits: Record<VisitRestriction, { numVisitors: number; visits: VisitPreview[] }> = {
@@ -112,7 +118,12 @@ export default function routes({
       errors: req.flash('errors'),
       messages: req.flash('messages'),
       formValues: getFlashFormValues(req),
-      dateTabs: getDateTabs(selectedDateString, firstTabDateString, 3),
+      dateTabs: getDateTabs({
+        selectedDate: selectedDateString,
+        firstTabDate: firstTabDateString,
+        numberOfTabs: 3,
+        path: '/visits',
+      }),
       selectedDateString,
       sessionSchedule,
       sessionsSideNav,
@@ -124,20 +135,15 @@ export default function routes({
     })
   })
 
-  // New datepicker will return 1/1/2024 - 11/1/2024 - 1/11/2024 - 11/11/2024
-  // Previously only returned 2 digits, 01/01/2024 etc
   router.post('/', async (req, res) => {
-    await oneOf(
-      [
-        body('date').isDate({ format: 'D/M/YYYY' }),
-        body('date').isDate({ format: 'DD/M/YYYY' }),
-        body('date').isDate({ format: 'D/MM/YYYY' }),
-        body('date').isDate({ format: 'DD/MM/YYYY' }),
-      ],
-      {
-        message: 'Enter a valid date',
-      },
-    ).run(req)
+    await body('date', 'Enter a valid date')
+      .trim()
+      .matches(MOJ_DATE_PICKER_DATE)
+      .bail()
+      .custom(value => {
+        return isValid(parse(value, 'd/M/yyyy', new Date()))
+      })
+      .run(req)
 
     const errors = validationResult(req)
     if (!errors.isEmpty()) {
@@ -146,12 +152,9 @@ export default function routes({
       return res.redirect('/visits')
     }
 
-    const date: string[] = req.body.date.split('/')
-    const day = date[0]
-    const month = date[1]
-    const year = date[2]
+    const date = matchedData<{ date: string }>(req)
+    const selectedDateString = format(parse(date.date, 'd/M/yyyy', new Date()), DateFormats.API_DATE)
 
-    const selectedDateString = getParsedDateFromQueryString(`${year}-${month}-${day}`)
     const queryParams = new URLSearchParams({
       selectedDate: selectedDateString,
       firstTabDate: selectedDateString,

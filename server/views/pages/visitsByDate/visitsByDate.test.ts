@@ -3,7 +3,7 @@ import * as cheerio from 'cheerio'
 import nunjucks, { Template } from 'nunjucks'
 import { registerNunjucks } from '../../../utils/nunjucksSetup'
 import TestData from '../../../routes/testutils/testData'
-import { VisitsPageSideNav } from '../../../@types/bapv'
+import { SessionSideNav } from '../../../utils/dateAndSessionNavUtils'
 import { VisitPreview, VisitRestriction } from '../../../data/orchestrationApiTypes'
 
 const template = fs.readFileSync('server/views/pages/visitsByDate/visitsByDate.njk')
@@ -67,7 +67,7 @@ describe('Views - Visits by date', () => {
   })
 
   it('should display side-nav and session headings when session schedule set but no visits', () => {
-    const sessionsSideNav: VisitsPageSideNav = new Map([
+    const sessionsSideNav: SessionSideNav = new Map([
       [
         'Visits hall',
         [
@@ -170,7 +170,7 @@ describe('Views - Visits by date', () => {
   })
 
   it('should display visits table', () => {
-    const sessionsSideNav: VisitsPageSideNav = new Map([
+    const sessionsSideNav: SessionSideNav = new Map([
       [
         'Visits hall',
         [

@@ -124,15 +124,6 @@ export type VisitInformation = {
   visitSubStatus: Visit['visitSubStatus']
 }
 
-export type VisitsPageSideNavItem = {
-  reference: string
-  times: string
-  queryParams: string
-  active: boolean
-}
-
-export type VisitsPageSideNav = Map<string, VisitsPageSideNavItem[]>
-
 export type VisitsReviewListItem = {
   actionUrl: string
   bookedByNames: string[]
