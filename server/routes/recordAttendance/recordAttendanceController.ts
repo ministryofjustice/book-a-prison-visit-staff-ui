@@ -4,6 +4,7 @@ import { matchedData, param, ValidationChain } from 'express-validator'
 import { VisitService } from '../../services'
 import { VisitReferenceParams } from '../../@types/requestTypes'
 import { isValidVisitReference } from '../validationChecks'
+import { visitAttendanceSubStatuses, visitAttendanceCompletionCircumstances } from '../../constants/visitAttendance'
 
 export default class RecordAttendanceController {
   public constructor(private readonly visitService: VisitService) {}
@@ -23,6 +24,8 @@ export default class RecordAttendanceController {
         startTimeMinutes: startTime.getMinutes(),
         endTimeHours: endTime.getHours(),
         endTimeMinutes: endTime.getMinutes(),
+        visitAttendanceSubStatuses,
+        visitAttendanceCompletionCircumstances,
       })
     }
   }

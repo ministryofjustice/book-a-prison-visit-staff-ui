@@ -31,6 +31,16 @@
 
     <form method="post" class="disable-button-on-submit" novalidate>
       <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+
+      {% set attendanceSubStatuses = [] %}
+      {% for key, value in visitAttendanceSubStatuses %}
+        {% set attendanceSubStatuses = (attendanceSubStatuses.push({
+          value: key,
+          text: value.text,
+          attributes: value.attributes
+        }), attendanceSubStatuses) %}
+      {% endfor %}
+
       {{ govukRadios({
         name: "attendance",
         classes: "bapv-attendance__attendance-radios",
@@ -40,23 +50,24 @@
             classes: "govuk-fieldset__legend--m"
           }
         },
-        items: [
-          {
-            value: "attended",
-            text: "The visit took place",
-            attributes: {
-              "data-show-options": "attended"
-            }
-          },
-          {
-            value: "notAttended",
-            text: "The visit did not take place",
-            attributes: {
-              "data-show-options": "not-attended"
-            }
-          }
-        ]
+        items: attendanceSubStatuses
       }) }}
+
+      {% set completionCircumstances = [] %}
+      {% for key, value in visitAttendanceCompletionCircumstances %}
+        {% if key === 'DIVIDER' %}
+          {% set completionCircumstances = (completionCircumstances.push({
+            divider: value.text,
+            attributes: value.attributes
+          }), completionCircumstances) %}
+        {% else %}
+          {% set completionCircumstances = (completionCircumstances.push({
+            value: key,
+            text: value.text,
+            attributes: value.attributes
+          }), completionCircumstances) %}
+        {% endif %}
+      {% endfor %}
 
       {{ govukRadios({
         name: "completionCircumstances",
@@ -69,86 +80,7 @@
             classes: "govuk-fieldset__legend--m"
           }
         },
-        items: [
-          {
-            value: "normalCompletion",
-            text: "Normal completion",
-            attributes: {
-              "data-option-for": "attended",
-              "data-show-options": "prisoner|visitor",
-              "data-show-controls": "attended"
-            }
-          },
-          {
-            value: "prisonerCompletedEarly",
-            text: "Prisoner completed early",
-            attributes: {
-              "data-option-for": "attended",
-              "data-show-options": "prisoner|visitor",
-              "data-show-controls": "attended"
-            }
-          },
-          {
-            value: "staffCompletedEarly",
-            text: "Staff completed early",
-            attributes: {
-              "data-option-for": "attended",
-              "data-show-options": "prisoner|visitor",
-              "data-show-controls": "attended"
-            }
-          },
-          {
-            value: "visitorCompletedEarly",
-            text: "Visitor completed early",
-            attributes: {
-              "data-option-for": "attended",
-              "data-show-options": "prisoner|visitor",
-              "data-show-controls": "attended"
-            }
-          },
-          {
-            value: "prisonerRefused",
-            text: "Prisoner refused",
-            attributes: {
-              "data-option-for": "not-attended",
-              "data-show-options": "visitor",
-              "data-show-controls": "prisoner-refused"
-            }
-          },
-          {
-            value: "visitorsDeniedEntry",
-            text: "One or more visitors denied entry",
-            attributes: {
-              "data-option-for": "not-attended",
-              "data-show-options": "prisoner|visitor",
-              "data-show-controls": "visitors-denied"
-            }
-          },
-          {
-            value: "visitorsDidNotShow",
-            text: "One or more visitors did not show",
-            attributes: {
-              "data-option-for": "not-attended",
-              "data-show-options": "prisoner",
-              "data-show-controls": "visitors-no-show"
-            }
-          },
-          {
-            divider: "or",
-            attributes: {
-              "data-option-for": "not-attended"
-            }
-          },
-          {
-            value: "notRecorded",
-            text: "Not recorded",
-            attributes: {
-              "data-option-for": "not-attended",
-              "data-show-options": "prisoner|visitor",
-              "data-show-controls": "not-recorded"
-            }
-          }
-        ]
+        items: completionCircumstances
       }) }}
 
       {% set prisonerSearch %}
@@ -204,7 +136,7 @@
         formGroup: {
           classes: "bapv-attendance__search-type-radios govuk-!-display-none",
           attributes: {
-            "data-control-for": "attended|prisoner-refused|visitors-denied|visitors-no-show|not-recorded"
+            "data-control-for": "CONDUCTED|PRISONER_REFUSED_TO_ATTEND|VISITOR_DECLINED_ENTRY|VISITOR_DID_NOT_ARRIVE|NOT_RECORDED"
           }
         },
         fieldset: {
@@ -215,13 +147,17 @@
         },
         items: [
           {
+            value: "noSearch",
+            text: "No search"
+          },
+          {
             value: "prisonerSearch",
             text: "Prisoner",
             conditional: {
               html: prisonerSearch
             },
             attributes: {
-              "data-option-for": "prisoner"
+              "data-option-for": "PRISONER"
             }
           },
           {
@@ -231,7 +167,7 @@
               html: visitorSearch
             },
             attributes: {
-              "data-option-for": "visitor"
+              "data-option-for": "VISITORS"
             }
           }
         ]
@@ -258,7 +194,7 @@
         formGroup: {
           classes: "govuk-!-display-none",
           attributes: {
-            "data-control-for": "attended"
+            "data-control-for": "CONDUCTED"
           }
         }
       }) }}
@@ -270,7 +206,7 @@
         },
         classes: "govuk-!-display-none",
         attributes: {
-          "data-control-for": "attended"
+          "data-control-for": "CONDUCTED"
         }
       }) %}
 
@@ -311,7 +247,7 @@
         },
         classes: "govuk-!-display-none",
         attributes: {
-          "data-control-for": "attended"
+          "data-control-for": "CONDUCTED"
         }
       }) %}
 
@@ -356,7 +292,7 @@
         formGroup: {
           classes: "govuk-!-display-none",
           attributes: {
-            "data-control-for": "prisoner-refused|not-recorded"
+            "data-control-for": "PRISONER_REFUSED_TO_ATTEND|NOT_RECORDED"
           }
         }
       }) }}
@@ -373,7 +309,7 @@
         formGroup: {
           classes: "govuk-!-display-none",
           attributes: {
-            "data-control-for": "visitors-denied"
+            "data-control-for": "VISITOR_DECLINED_ENTRY"
           }
         }
       }) }}
@@ -398,7 +334,7 @@
         formGroup: {
           classes: "govuk-!-display-none",
           attributes: {
-            "data-control-for": "prisoner-refused|visitors-denied|visitors-no-show|not-recorded"
+            "data-control-for": "PRISONER_REFUSED_TO_ATTEND|VISITOR_DECLINED_ENTRY|VISITOR_DID_NOT_ARRIVE|NOT_RECORDED"
           }
         }
       }) }}

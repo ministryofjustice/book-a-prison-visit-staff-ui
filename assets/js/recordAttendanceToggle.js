@@ -39,7 +39,10 @@ function showHideRelatedOptions(showOptionsKeys, optionsContainer) {
       let hasShownSiblingAfter = false
       let siblingToCheck = divider.nextElementSibling
       while (siblingToCheck && !hasShownSiblingAfter) {
-        if (!siblingToCheck.classList.contains('govuk-!-display-none') && !siblingToCheck.classList.contains('govuk-radios__divider')) {
+        if (
+          !siblingToCheck.classList.contains('govuk-!-display-none') &&
+          !siblingToCheck.classList.contains('govuk-radios__divider')
+        ) {
           hasShownSiblingAfter = true
         }
         siblingToCheck = siblingToCheck.nextElementSibling
@@ -72,8 +75,9 @@ function showHideRelatedControls(showControlsKeys) {
 
 const recordAttendanceRadio = document.querySelector('.bapv-attendance__attendance-radios')
 const completionCircumstances = document.querySelector('.bapv-attendance__completion-circumstances-radios')
+
 function toggleCompletionCircumstances(event) {
-  showHideRelatedOptions(event.target.getAttribute("data-show-options"), completionCircumstances)
+  showHideRelatedOptions(event.target.getAttribute('data-show-options'), completionCircumstances)
   showHideRelatedControls('')
 }
 
@@ -83,8 +87,8 @@ const searchTypeRadios = document.querySelector('.bapv-attendance__search-type-r
 
 function toggleDetailsFields(event) {
   if (event.target.value !== '') {
-    showHideRelatedOptions(event.target.getAttribute("data-show-options"), searchTypeRadios)
-    showHideRelatedControls(event.target.getAttribute("data-show-controls"))
+    showHideRelatedOptions(event.target.getAttribute('data-show-options'), searchTypeRadios)
+    showHideRelatedControls(event.target.getAttribute('data-show-controls'))
   }
 }
 
