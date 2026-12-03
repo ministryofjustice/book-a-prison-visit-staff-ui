@@ -1,0 +1,350 @@
+{% extends "layout.njk" %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/fieldset/macro.njk" import govukFieldset %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+{% set pageHeaderTitle = "Record attendance" %}
+{% set backLinkHref = "/record-attendance" %}
+
+{% set hourOptions = [] %}
+{% for i in range(startTimeHours, endTimeHours + 1) %}
+  {% set hourOptions = (hourOptions.push({
+    value: i,
+    text: i.toString().padStart(2, "0")
+  }), hourOptions) %}
+{% endfor %}
+
+{% set minuteOptions = [] %}
+{% for i in range(0, 60, 5) %}
+  {% set minuteOptions = (minuteOptions.push({
+    value: i,
+    text: i.toString().padStart(2, "0")
+  }), minuteOptions) %}
+{% endfor %}
+
+{% block content %}
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    <h1 class="govuk-heading-l">Record attendance for {{ (prisoner.lastName  + ', ' + prisoner.firstName) | properCaseFullName }}</h1>
+
+    <form method="post" class="disable-button-on-submit" novalidate>
+      <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+
+      {% set attendanceSubStatuses = [] %}
+      {% for key, value in visitAttendanceSubStatuses %}
+        {% set attendanceSubStatuses = (attendanceSubStatuses.push({
+          value: key,
+          text: value.text,
+          attributes: value.attributes
+        }), attendanceSubStatuses) %}
+      {% endfor %}
+
+      {{ govukRadios({
+        name: "attendance",
+        classes: "bapv-attendance__attendance-radios",
+        fieldset: {
+          legend: {
+            text: "Record if the visit took place",
+            classes: "govuk-fieldset__legend--m"
+          }
+        },
+        items: attendanceSubStatuses
+      }) }}
+
+      {% set completionCircumstances = [] %}
+      {% for key, value in visitAttendanceCompletionCircumstances %}
+        {% if key === 'DIVIDER' %}
+          {% set completionCircumstances = (completionCircumstances.push({
+            divider: value.text,
+            attributes: value.attributes
+          }), completionCircumstances) %}
+        {% else %}
+          {% set completionCircumstances = (completionCircumstances.push({
+            value: key,
+            text: value.text,
+            attributes: value.attributes
+          }), completionCircumstances) %}
+        {% endif %}
+      {% endfor %}
+
+      {{ govukRadios({
+        name: "completionCircumstances",
+        formGroup: {
+          classes: "bapv-attendance__completion-circumstances-radios govuk-!-display-none"
+        },
+        fieldset: {
+          legend: {
+            text: "Record completion circumstances",
+            classes: "govuk-fieldset__legend--m"
+          }
+        },
+        items: completionCircumstances
+      }) }}
+
+      {% set prisonerSearch %}
+        {{ govukRadios({
+          name: "prisonerSearch",
+          fieldset: {
+            legend: {
+              text: "Search type"
+            }
+          },
+          items: [
+            {
+              value: "prisonerFullSearch",
+              text: "Full search"
+            },
+            {
+              value: "prisonerRubdownA",
+              text: "Rubdown Level A"
+            },
+            {
+              value: "prisonerRubdownB",
+              text: "Rubdown Level B"
+            }
+          ]
+        }) }}
+      {% endset -%}
+      {% set visitorSearch %}
+        {{ govukRadios({
+          name: "visitorSearch",
+          fieldset: {
+            legend: {
+              text: "Search type"
+            }
+          },
+          items: [
+            {
+              value: "visitorFullSearch",
+              text: "Full search"
+            },
+            {
+              value: "visitorRubdownA",
+              text: "Rubdown Level A"
+            },
+            {
+              value: "visitorRubdownB",
+              text: "Rubdown Level B"
+            }
+          ]
+        }) }}
+      {% endset -%}
+      {{ govukRadios({
+        name: "searchType",
+        formGroup: {
+          classes: "bapv-attendance__search-type-radios govuk-!-display-none",
+          attributes: {
+            "data-control-for": "CONDUCTED|PRISONER_REFUSED_TO_ATTEND|VISITOR_DECLINED_ENTRY|VISITOR_DID_NOT_ARRIVE|NOT_RECORDED"
+          }
+        },
+        fieldset: {
+          legend: {
+            text: "Record search type (optional)",
+            classes: "govuk-fieldset__legend--m"
+          }
+        },
+        items: [
+          {
+            value: "noSearch",
+            text: "No search"
+          },
+          {
+            value: "prisonerSearch",
+            text: "Prisoner",
+            conditional: {
+              html: prisonerSearch
+            },
+            attributes: {
+              "data-option-for": "PRISONER"
+            }
+          },
+          {
+            value: "visitorSearch",
+            text: "Visitors",
+            conditional: {
+              html: visitorSearch
+            },
+            attributes: {
+              "data-option-for": "VISITORS"
+            }
+          }
+        ]
+      }) }}
+
+      {% set visitorListItems = [] %}
+      {% for visitor in visitors %}
+        {% set visitorName = (visitor.firstName + " " + visitor.lastName) | properCaseFullName %}
+        {% set visitorListItems = (visitorListItems.push({
+          value: visitor.personId,
+          text: visitorName
+        }), visitorListItems) %}
+      {% endfor %}
+
+      {{ govukCheckboxes({
+        name: "attendedVisitors",
+        fieldset: {
+          legend: {
+            text: "Record visitors that attended (optional)",
+            classes: "govuk-fieldset__legend--m"
+          }
+        },
+        items: visitorListItems,
+        formGroup: {
+          classes: "govuk-!-display-none",
+          attributes: {
+            "data-control-for": "CONDUCTED"
+          }
+        }
+      }) }}
+
+      {% call govukFieldset({
+        legend: {
+          text: "Record start time (optional)",
+          classes: "govuk-fieldset__legend--m"
+        },
+        classes: "govuk-!-display-none",
+        attributes: {
+          "data-control-for": "CONDUCTED"
+        }
+      }) %}
+
+      {{ govukSelect({
+        id: "attended-start-hours",
+        name: "attendedStartHours",
+        classes: "bapv-attendance-time-picker__select",
+        formGroup: {
+          classes: "govuk-!-display-inline-block govuk-!-margin-right-3"
+        },
+        items: hourOptions,
+        value: startTimeHours.toString().padStart(2, "0"),
+        label: {
+          text: "Hour"
+        }
+      }) }}
+
+      {{ govukSelect({
+        id: "attended-start-mins",
+        name: "attendedStartMins",
+        classes: "bapv-attendance-time-picker__select",
+        formGroup: {
+          classes: "govuk-!-display-inline-block"
+        },
+        items: minuteOptions,
+        value: (startTimeMinutes | roundToNearest5).toString().padStart(2, "0"),
+        label: {
+          text: "Minute"
+        }
+      }) }}
+
+      {% endcall %}
+
+      {% call govukFieldset({
+        legend: {
+          text: "Record end time (optional)",
+          classes: "govuk-fieldset__legend--m"
+        },
+        classes: "govuk-!-display-none",
+        attributes: {
+          "data-control-for": "CONDUCTED"
+        }
+      }) %}
+
+      {{ govukSelect({
+        id: "attended-end-hours",
+        name: "attendedEndHours",
+        classes: "bapv-attendance-time-picker__select",
+        formGroup: {
+          classes: "govuk-!-display-inline-block govuk-!-margin-right-3"
+        },
+        items: hourOptions,
+        value: endTimeHours.toString().padStart(2, "0"),
+        label: {
+          text: "Hour"
+        }
+      }) }}
+
+      {{ govukSelect({
+        id: "attended-end-mins",
+        name: "attendedEndMins",
+        classes: "bapv-attendance-time-picker__select",
+        formGroup: {
+          classes: "govuk-!-display-inline-block"
+        },
+        items: minuteOptions,
+        value: (endTimeMinutes | roundToNearest5).toString().padStart(2, "0"),
+        label: {
+          text: "Minute"
+        }
+      }) }}
+      {% endcall %}
+
+      {{ govukCheckboxes({
+        name: "arrivedVisitors",
+        fieldset: {
+          legend: {
+            text: "Visitors who arrived for the visit (optional)",
+            classes: "govuk-fieldset__legend--m"
+          }
+        },
+        items: visitorListItems,
+        formGroup: {
+          classes: "govuk-!-display-none",
+          attributes: {
+            "data-control-for": "PRISONER_REFUSED_TO_ATTEND|NOT_RECORDED"
+          }
+        }
+      }) }}
+
+      {{ govukCheckboxes({
+        name: "arrivedVisitors",
+        fieldset: {
+          legend: {
+            text: "Visitors that were denied entry (optional)",
+            classes: "govuk-fieldset__legend--m"
+          }
+        },
+        items: visitorListItems,
+        formGroup: {
+          classes: "govuk-!-display-none",
+          attributes: {
+            "data-control-for": "VISITOR_DECLINED_ENTRY"
+          }
+        }
+      }) }}
+
+      {{ govukCheckboxes({
+        name: "changeVOBalance",
+        fieldset: {
+          legend: {
+            text: "Change visiting orders balance (optional)",
+            classes: "govuk-fieldset__legend--m"
+          }
+        },
+        items: [
+          {
+            value: "return",
+            text: "Return VO"
+          }
+        ],
+        hint: {
+          text: "Choose if you want to use or return the visit to the prisoner. If you don't select an option, the VO will be used."
+        },
+        formGroup: {
+          classes: "govuk-!-display-none",
+          attributes: {
+            "data-control-for": "PRISONER_REFUSED_TO_ATTEND|VISITOR_DECLINED_ENTRY|VISITOR_DID_NOT_ARRIVE|NOT_RECORDED"
+          }
+        }
+      }) }}
+    </form>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block pageScripts %}
+  <script src="/assets/recordAttendanceToggle.js"></script>
+  <script src="/assets/disableButtonOnSubmit.js"></script>
+{% endblock %}
