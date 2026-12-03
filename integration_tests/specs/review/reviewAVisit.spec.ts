@@ -37,6 +37,7 @@ test.describe('Review a visit', () => {
           actionedByFullName: 'User One',
           userType: 'STAFF',
           createTimestamp: '2024-04-11T09:00:00',
+          auditAttributes: [],
         },
         {
           type: 'PRISONER_RECEIVED_EVENT',
@@ -44,6 +45,7 @@ test.describe('Review a visit', () => {
           actionedByFullName: '',
           userType: 'SYSTEM',
           createTimestamp: '2024-04-11T10:00:00',
+          auditAttributes: [],
         },
       ],
       notifications: [{ type: 'PRISONER_RECEIVED_EVENT', createdDateTime: '', additionalData: [] }],
@@ -93,6 +95,7 @@ test.describe('Review a visit', () => {
           actionedByFullName: 'User One',
           userType: 'STAFF',
           createTimestamp: '2024-04-11T11:00:00',
+          auditAttributes: [],
         },
       ],
     })
@@ -119,6 +122,7 @@ test.describe('Review a visit', () => {
           actionedByFullName: 'User One',
           userType: 'STAFF',
           createTimestamp: '2024-04-11T09:00:00',
+          auditAttributes: [],
         },
         {
           type: 'VISITOR_UNAPPROVED_EVENT',
@@ -126,6 +130,7 @@ test.describe('Review a visit', () => {
           actionedByFullName: '',
           userType: 'SYSTEM',
           createTimestamp: '2024-04-11T10:00:00',
+          auditAttributes: [],
         },
       ],
       notifications: [

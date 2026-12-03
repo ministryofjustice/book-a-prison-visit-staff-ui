@@ -1,14 +1,29 @@
 import { format, parse, add } from 'date-fns'
-import { VisitsPageSideNav, VisitsPageSideNavItem } from '../../@types/bapv'
-import { getParsedDateFromQueryString, formatStartToEndTime } from '../../utils/utils'
-import { SessionSchedule, VisitPreview } from '../../data/orchestrationApiTypes'
+import { getParsedDateFromQueryString, formatStartToEndTime } from './utils'
+import { SessionSchedule, VisitPreview } from '../data/orchestrationApiTypes'
 
-export const getDateTabs = (
-  selectedDate: string,
-  firstTabDate: string,
-  numberOfTabs: number,
+export type SessionSideNavItem = {
+  reference: string
+  times: string
+  queryParams: string
+  active: boolean
+}
+
+export type SessionSideNav = Map<string, SessionSideNavItem[]>
+
+export const getDateTabs = ({
+  selectedDate,
+  firstTabDate,
+  numberOfTabs,
   defaultDate = new Date(),
-): {
+  path,
+}: {
+  selectedDate: string
+  firstTabDate: string
+  numberOfTabs: number
+  defaultDate?: Date
+  path: string
+}): {
   text: string
   href: string
   active: boolean
@@ -26,7 +41,7 @@ export const getDateTabs = (
     }).toString()
     const item = {
       text: format(dateToUse, 'EEEE d MMMM yyyy'),
-      href: `/visits?${queryParams}`,
+      href: `${path}?${queryParams}`,
       active: dateCheck === selectedDate,
     }
 
@@ -36,11 +51,15 @@ export const getDateTabs = (
   return tabs
 }
 
-export function getSelectedOrDefaultSessionSchedule(
-  sessionSchedule: SessionSchedule[],
-  sessionReference: string,
-  unknownVisits: VisitPreview[],
-): SessionSchedule {
+export const getSelectedOrDefaultSessionSchedule = ({
+  sessionSchedule,
+  sessionReference,
+  unknownVisits,
+}: {
+  sessionSchedule: SessionSchedule[]
+  sessionReference: string
+  unknownVisits: VisitPreview[]
+}): SessionSchedule | null => {
   const isValidUnknownVisitTimeSlot = unknownVisits.some(
     visit => `${visit.visitTimeSlot.startTime}-${visit.visitTimeSlot.endTime}` === sessionReference,
   )
@@ -54,14 +73,20 @@ export function getSelectedOrDefaultSessionSchedule(
   return selectedSessionSchedule ?? sessionSchedule[0]
 }
 
-export function getSessionsSideNav(
-  sessionSchedule: SessionSchedule[],
-  unknownVisits: VisitPreview[],
-  selectedDate: string,
-  firstTabDate: string,
-  selectedReference: string,
-): VisitsPageSideNav {
-  let sessionsSideNav: VisitsPageSideNav = new Map()
+export const getSessionsSideNav = ({
+  sessionSchedule,
+  unknownVisits,
+  selectedDate,
+  firstTabDate,
+  selectedReference,
+}: {
+  sessionSchedule: SessionSchedule[]
+  unknownVisits: VisitPreview[]
+  selectedDate: string
+  firstTabDate: string
+  selectedReference: string
+}): SessionSideNav => {
+  let sessionsSideNav: SessionSideNav = new Map()
 
   sessionSchedule.forEach(session => {
     if (!sessionsSideNav.has(session.visitRoom)) {
@@ -93,7 +118,7 @@ export function getSessionsSideNav(
   }
 
   // build sorted nav item(s) from de-duped times in unknown visit(s)
-  const unknownVisitsNavItems: VisitsPageSideNavItem[] = []
+  const unknownVisitsNavItems: SessionSideNavItem[] = []
 
   unknownVisits.forEach(visit => {
     const timeSlotReference = `${visit.visitTimeSlot.startTime}-${visit.visitTimeSlot.endTime}`

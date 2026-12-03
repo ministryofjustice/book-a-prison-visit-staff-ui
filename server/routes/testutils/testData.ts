@@ -811,6 +811,7 @@ export default class TestData {
         actionedByFullName: 'User One',
         userType: 'STAFF',
         createTimestamp: '2022-01-01T09:00:00',
+        auditAttributes: [],
       },
     ],
     notifications = [],
