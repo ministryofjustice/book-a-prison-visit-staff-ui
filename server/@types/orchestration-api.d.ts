@@ -1487,6 +1487,8 @@ export interface components {
         | 'DETAILS_CHANGED_AFTER_BOOKING'
         | 'BOOKER_CANCELLED'
         | 'REQUESTED_VISIT_WITHDRAWN'
+      /** @description Username of the staff member recording attendance */
+      actionedBy: string
       /** @description Individual visitor attendance; omitted visitors have unrecorded attendance */
       visitors?: components['schemas']['VisitorAttendanceDto'][] | null
       /** @description Search carried out in connection with the visit */
@@ -2806,6 +2808,7 @@ export interface components {
         | 'MIGRATED_VISIT'
         | 'BOOKED_VISIT'
         | 'UPDATED_VISIT'
+        | 'COMPLETED_VISIT'
         | 'CANCELLED_VISIT'
         | 'REQUESTED_VISIT'
         | 'REQUESTED_VISIT_APPROVED'
