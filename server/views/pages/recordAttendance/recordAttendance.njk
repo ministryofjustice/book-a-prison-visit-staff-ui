@@ -29,11 +29,11 @@
   <div class="govuk-grid-column-full">
     <h1 class="govuk-heading-l">Record attendance for {{ (prisoner.lastName  + ', ' + prisoner.firstName) | properCaseFullName }}</h1>
 
-    <form method="post" novalidate>
+    <form method="post" class="disable-button-on-submit" novalidate>
       <input type="hidden" name="_csrf" value="{{ csrfToken }}">
       {{ govukRadios({
         name: "attendance",
-        classes: "attendance-radios",
+        classes: "bapv-attendance__attendance-radios",
         fieldset: {
           legend: {
             text: "Record if the visit took place",
@@ -61,7 +61,7 @@
       {{ govukRadios({
         name: "completionCircumstances",
         formGroup: {
-          classes: "completion-circumstances-radios govuk-!-display-none"
+          classes: "bapv-attendance__completion-circumstances-radios govuk-!-display-none"
         },
         fieldset: {
           legend: {
@@ -202,7 +202,7 @@
       {{ govukRadios({
         name: "searchType",
         formGroup: {
-          classes: "search-type-radios govuk-!-display-none",
+          classes: "bapv-attendance__search-type-radios govuk-!-display-none",
           attributes: {
             "data-control-for": "attended|prisoner-refused|visitors-denied|visitors-no-show|not-recorded"
           }
@@ -410,4 +410,5 @@
 
 {% block pageScripts %}
   <script src="/assets/recordAttendanceToggle.js"></script>
+  <script src="/assets/disableButtonOnSubmit.js"></script>
 {% endblock %}

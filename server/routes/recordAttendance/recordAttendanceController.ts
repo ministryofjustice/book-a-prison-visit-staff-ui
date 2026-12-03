@@ -1,14 +1,16 @@
 import { RequestHandler } from 'express'
 import { parseISO } from 'date-fns'
+import { matchedData, param, ValidationChain } from 'express-validator'
 import { VisitService } from '../../services'
 import { VisitReferenceParams } from '../../@types/requestTypes'
+import { isValidVisitReference } from '../validationChecks'
 
 export default class RecordAttendanceController {
   public constructor(private readonly visitService: VisitService) {}
 
   public view(): RequestHandler<VisitReferenceParams> {
     return async (req, res) => {
-      const { reference } = req.params
+      const { reference } = matchedData<{ reference: string }>(req)
 
       const visitBookingDetails = await this.visitService.getVisitDetailed({ reference })
       const startTime = parseISO(visitBookingDetails.startTimestamp)
@@ -23,5 +25,16 @@ export default class RecordAttendanceController {
         endTimeMinutes: endTime.getMinutes(),
       })
     }
+  }
+
+  public validateView(): ValidationChain[] {
+    return [
+      param('reference')
+        .isString()
+        .notEmpty()
+        .custom(reference => {
+          return isValidVisitReference(reference)
+        }),
+    ]
   }
 }

@@ -38,7 +38,7 @@ describe('GET /record-attendance/:reference - Record attendance for supplied vis
         expect($('h1').text()).toBe('Record attendance for Smith, John')
 
         expect($('form[method=POST]').length).toBe(1)
-        expect($('.attendance-radios').length).toBe(1)
+        expect($('.bapv-attendance__attendance-radios').length).toBe(1)
 
         // TODO add more
       })

@@ -20,13 +20,35 @@ function showHideRelatedOptions(showOptionsKeys, optionsContainer) {
 
   for (const input of toggableOptions) {
     const inputKeys = input.getAttribute('data-option-for').split('|')
+    const parentWrapper = input.parentElement
     if (showKeys.some(key => inputKeys.indexOf(key) !== -1)) {
-      input.parentElement.classList.remove('govuk-!-display-none')
+      parentWrapper.classList.remove('govuk-!-display-none')
       input.removeAttribute('aria-hidden')
     } else {
       uncheckInput(input)
-      input.parentElement.classList.add('govuk-!-display-none')
+      parentWrapper.classList.add('govuk-!-display-none')
       input.setAttribute('aria-hidden', 'true')
+    }
+  }
+
+  // Check for divider with all options below hidden and hide it
+  const dividers = optionsContainer.querySelectorAll('.govuk-radios__divider')
+  if (dividers.length) {
+    for (let i = dividers.length - 1; i >= 0; i--) {
+      const divider = dividers[i]
+      let hasShownSiblingAfter = false
+      let siblingToCheck = divider.nextElementSibling
+      while (siblingToCheck && !hasShownSiblingAfter) {
+        if (!siblingToCheck.classList.contains('govuk-!-display-none') && !siblingToCheck.classList.contains('govuk-radios__divider')) {
+          hasShownSiblingAfter = true
+        }
+        siblingToCheck = siblingToCheck.nextElementSibling
+      }
+      if (!hasShownSiblingAfter) {
+        divider.classList.add('govuk-!-display-none')
+      } else {
+        divider.classList.remove('govuk-!-display-none')
+      }
     }
   }
 
@@ -48,25 +70,16 @@ function showHideRelatedControls(showControlsKeys) {
   }
 }
 
-const recordAttendanceRadio = document.querySelector('.attendance-radios')
-const completionCircumstances = document.querySelector('.completion-circumstances-radios')
-const completionCircumstancesDivider = completionCircumstances.getElementsByClassName('govuk-radios__divider')[0]
-
+const recordAttendanceRadio = document.querySelector('.bapv-attendance__attendance-radios')
+const completionCircumstances = document.querySelector('.bapv-attendance__completion-circumstances-radios')
 function toggleCompletionCircumstances(event) {
   showHideRelatedOptions(event.target.getAttribute("data-show-options"), completionCircumstances)
-
-  // Divider handles as an unexception as unable to add classes or attributes directly in the GOV.UK component.
-  if (event.target.value == 'attended') {
-    completionCircumstancesDivider.classList.add('govuk-!-display-none')
-  } else {
-    completionCircumstancesDivider.classList.remove('govuk-!-display-none')
-  }
   showHideRelatedControls('')
 }
 
 recordAttendanceRadio.addEventListener('change', toggleCompletionCircumstances)
 
-const searchTypeRadios = document.querySelector('.search-type-radios')
+const searchTypeRadios = document.querySelector('.bapv-attendance__search-type-radios')
 
 function toggleDetailsFields(event) {
   if (event.target.value !== '') {

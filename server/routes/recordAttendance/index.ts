@@ -13,7 +13,7 @@ export default function routes(services: Services): Router {
 
     router.get('/', recordAttendanceListing.view())
 
-    router.get('/:reference', recordAttendanceController.view())
+    router.get('/:reference', recordAttendanceController.validateView(), recordAttendanceController.view())
   }
 
   return router
