@@ -139,7 +139,6 @@
 
   <div class="govuk-grid-row">
 
-    {% set selectedTimeSlotLabel = "" %}
     {% if sessionsSideNav | length %}
       <div class="govuk-grid-column-one-quarter">
         {# build side nav time slot nav for each visit room #}
@@ -149,10 +148,9 @@
           {% for item in items %}
             {% set sectionItems = (sectionItems.push({
                 html: item.times + '<span class="govuk-visually-hidden"> - ' + heading | escape + '</span>',
-                href: "/visits?" + item.queryParams,
+                href: item.href,
                 active: item.active
               }), sectionItems) %}
-            {% set selectedTimeSlotLabel = item.times if item.active else selectedTimeSlotLabel %}
           {% endfor %}
           {% set sessionSideNavSections = (sessionSideNavSections.push({
             heading: {

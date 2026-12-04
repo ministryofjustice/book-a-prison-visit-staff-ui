@@ -208,6 +208,7 @@ describe('getSessionsSideNav', () => {
         selectedDate,
         firstTabDate,
         selectedReference: '',
+        path: '/visits',
       })
 
       expect(result).toStrictEqual(expectedResult)
@@ -224,7 +225,7 @@ describe('getSessionsSideNav', () => {
             {
               times: '1:45pm to 3:45pm',
               reference: sessionSchedule[0].sessionTemplateReference,
-              queryParams: `sessionReference=${sessionSchedule[0].sessionTemplateReference}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
+              href: `/visits?sessionReference=${sessionSchedule[0].sessionTemplateReference}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
               active: true,
             },
           ],
@@ -237,6 +238,7 @@ describe('getSessionsSideNav', () => {
         selectedDate,
         firstTabDate,
         selectedReference: sessionSchedule[0].sessionTemplateReference,
+        path: '/visits',
       })
 
       expect([...result]).toStrictEqual([...expectedResult])
@@ -264,13 +266,13 @@ describe('getSessionsSideNav', () => {
             {
               times: '1:45pm to 3:45pm',
               reference: sessionSchedule[0].sessionTemplateReference,
-              queryParams: `sessionReference=${sessionSchedule[0].sessionTemplateReference}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
+              href: `/visits?sessionReference=${sessionSchedule[0].sessionTemplateReference}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
               active: false,
             },
             {
               times: '4pm to 5pm',
               reference: sessionSchedule[1].sessionTemplateReference,
-              queryParams: `sessionReference=${sessionSchedule[1].sessionTemplateReference}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
+              href: `/visits?sessionReference=${sessionSchedule[1].sessionTemplateReference}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
               active: false,
             },
           ],
@@ -281,7 +283,7 @@ describe('getSessionsSideNav', () => {
             {
               times: '9am to 10am',
               reference: sessionSchedule[2].sessionTemplateReference,
-              queryParams: `sessionReference=${sessionSchedule[2].sessionTemplateReference}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
+              href: `/visits?sessionReference=${sessionSchedule[2].sessionTemplateReference}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
               active: true,
             },
           ],
@@ -294,6 +296,7 @@ describe('getSessionsSideNav', () => {
         selectedDate,
         firstTabDate,
         selectedReference: sessionSchedule[2].sessionTemplateReference,
+        path: '/visits',
       })
 
       expect([...result]).toStrictEqual([...expectedResult])
@@ -314,7 +317,7 @@ describe('getSessionsSideNav', () => {
             {
               times: '1:45pm to 4pm',
               reference: timeSlotReference,
-              queryParams: `sessionReference=${encodeURIComponent(timeSlotReference)}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
+              href: `/visits?sessionReference=${encodeURIComponent(timeSlotReference)}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
               active: true,
             },
           ],
@@ -327,6 +330,7 @@ describe('getSessionsSideNav', () => {
         selectedDate,
         firstTabDate,
         selectedReference: timeSlotReference,
+        path: '/visits',
       })
 
       expect([...result]).toStrictEqual([...expectedResult])
@@ -350,13 +354,13 @@ describe('getSessionsSideNav', () => {
             {
               times: '10am to 11am',
               reference: firstTimeSlotReference,
-              queryParams: `sessionReference=${encodeURIComponent(firstTimeSlotReference)}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
+              href: `/visits?sessionReference=${encodeURIComponent(firstTimeSlotReference)}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
               active: true,
             },
             {
               times: '1:45pm to 4pm',
               reference: secondTimeSlotReference,
-              queryParams: `sessionReference=${encodeURIComponent(secondTimeSlotReference)}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
+              href: `/visits?sessionReference=${encodeURIComponent(secondTimeSlotReference)}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
               active: false,
             },
           ],
@@ -369,6 +373,7 @@ describe('getSessionsSideNav', () => {
         selectedDate,
         firstTabDate,
         selectedReference: firstTimeSlotReference,
+        path: '/visits',
       })
 
       expect([...result]).toStrictEqual([...expectedResult])
@@ -392,13 +397,13 @@ describe('getSessionsSideNav', () => {
             {
               times: '10am to 11am',
               reference: firstTimeSlotReference,
-              queryParams: `sessionReference=${encodeURIComponent(firstTimeSlotReference)}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
+              href: `/visits?sessionReference=${encodeURIComponent(firstTimeSlotReference)}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
               active: true,
             },
             {
               times: '1:45pm to 4pm',
               reference: secondTimeSlotReference,
-              queryParams: `sessionReference=${encodeURIComponent(secondTimeSlotReference)}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
+              href: `/visits?sessionReference=${encodeURIComponent(secondTimeSlotReference)}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
               active: false,
             },
           ],
@@ -411,6 +416,7 @@ describe('getSessionsSideNav', () => {
         selectedDate,
         firstTabDate,
         selectedReference: '',
+        path: '/visits',
       })
 
       expect(result).toStrictEqual(expectedResult)
@@ -438,7 +444,7 @@ describe('getSessionsSideNav', () => {
             {
               times: '9am to 10am',
               reference: sessionSchedule[1].sessionTemplateReference,
-              queryParams: `sessionReference=${sessionSchedule[1].sessionTemplateReference}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
+              href: `/visits?sessionReference=${sessionSchedule[1].sessionTemplateReference}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
               active: false,
             },
           ],
@@ -449,7 +455,7 @@ describe('getSessionsSideNav', () => {
             {
               times: '1:45pm to 3:45pm',
               reference: sessionSchedule[0].sessionTemplateReference,
-              queryParams: `sessionReference=${sessionSchedule[0].sessionTemplateReference}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
+              href: `/visits?sessionReference=${sessionSchedule[0].sessionTemplateReference}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
               active: true,
             },
           ],
@@ -460,7 +466,7 @@ describe('getSessionsSideNav', () => {
             {
               times: '1:45pm to 4pm',
               reference: timeSlotReference,
-              queryParams: `sessionReference=${encodeURIComponent(timeSlotReference)}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
+              href: `/visits?sessionReference=${encodeURIComponent(timeSlotReference)}&selectedDate=${selectedDate}&firstTabDate=${firstTabDate}`,
               active: false,
             },
           ],
@@ -473,6 +479,7 @@ describe('getSessionsSideNav', () => {
         selectedDate,
         firstTabDate,
         selectedReference: sessionSchedule[0].sessionTemplateReference,
+        path: '/visits',
       })
 
       expect([...result]).toStrictEqual([...expectedResult])

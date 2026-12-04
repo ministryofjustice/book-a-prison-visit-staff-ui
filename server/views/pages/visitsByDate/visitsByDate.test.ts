@@ -74,7 +74,7 @@ describe('Views - Visits by date', () => {
           {
             reference: 'ref-1',
             times: '10am to 11am',
-            queryParams: 'query-1',
+            href: '/visits?query-1',
             active: true,
           },
         ],
@@ -85,7 +85,7 @@ describe('Views - Visits by date', () => {
           {
             reference: 'ref-2',
             times: '2pm to 3pm',
-            queryParams: 'query-2',
+            href: '/visits?query-2',
             active: false,
           },
         ],
@@ -109,6 +109,7 @@ describe('Views - Visits by date', () => {
       selectedDateString,
       sessionSchedule,
       sessionsSideNav,
+      selectedTimeSlotLabel: '10am to 11am',
       queryParamsForBackLink,
       showPrintPassesButton: true,
       visits,
@@ -177,7 +178,7 @@ describe('Views - Visits by date', () => {
           {
             reference: 'ref-1',
             times: '10am to 11am',
-            queryParams: 'query-1',
+            href: '/visits?query-1',
             active: true,
           },
         ],
