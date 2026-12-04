@@ -5,9 +5,13 @@ import { FieldValidationError } from 'express-validator'
 import { appWithAllRoutes, FlashData, flashProvider } from '../testutils/appSetup'
 import TestData from '../testutils/testData'
 import { setFeature } from '../../data/testutils/mockFeature'
+import { createMockVisitService, createMockVisitSessionsService } from '../../services/testutils/mocks'
 
 let app: Express
 let flashData: FlashData
+
+const visitService = createMockVisitService()
+const visitSessionsService = createMockVisitSessionsService()
 
 const url = '/record-attendance'
 const fakeDateTime = new Date('2026-12-01T09:00')
@@ -25,14 +29,14 @@ afterEach(() => {
 describe('Feature flag FEATURE_RECORD_ATTENDANCE', () => {
   it('should return a 404 if the feature is not enabled (GET)', () => {
     setFeature('recordAttendance', false)
-    app = appWithAllRoutes({})
+    app = appWithAllRoutes({ services: { visitService, visitSessionsService } })
 
     return request(app).get(url).expect(404)
   })
 
   it('should return a 404 if the feature is not enabled (POST)', () => {
     setFeature('recordAttendance', false)
-    app = appWithAllRoutes({})
+    app = appWithAllRoutes({ services: { visitService, visitSessionsService } })
 
     return request(app).post(url).expect(404)
   })
@@ -40,11 +44,18 @@ describe('Feature flag FEATURE_RECORD_ATTENDANCE', () => {
 
 describe('RecordAttendanceListingController - record visit attendance', () => {
   describe(`GET ${url}`, () => {
+    const sessionSchedule = [TestData.sessionSchedule({ capacity: { open: 20, closed: 5 } })]
+    const visits = [TestData.visitPreview()]
+
     beforeEach(() => {
       flashData = {}
       flashProvider.mockImplementation((key: keyof FlashData) => flashData[key])
 
-      app = appWithAllRoutes({})
+      visitSessionsService.getSessionSchedule.mockResolvedValue(sessionSchedule)
+      visitService.getVisitsBySessionTemplate.mockResolvedValue(visits)
+      visitService.getVisitsWithoutSessionTemplate.mockResolvedValue([])
+
+      app = appWithAllRoutes({ services: { visitService, visitSessionsService } })
     })
 
     it('should render the record attendance listing page', () => {
@@ -81,11 +92,24 @@ describe('RecordAttendanceListingController - record visit attendance', () => {
           // Date picker with max date (today)
           expect($('.moj-datepicker').attr('data-max-date')).toBe('01/12/2026')
 
-          expect($('h2').text()).toBe('Tuesday 1 December 2026')
+          // Sessions side-nav
+          expect($('.moj-side-navigation h4').eq(0).text()).toBe('Visits hall')
+          expect($('.moj-side-navigation ul').eq(0).find('a').text()).toBe('1:45pm to 3:45pm - Visits hall')
+          expect($('.moj-side-navigation ul').eq(0).find('a').first().attr('href')).toBe(
+            `${url}?sessionReference=-afe.dcc.0f&selectedDate=2026-12-01&firstTabDate=2026-11-29`,
+          )
+          expect($('.moj-side-navigation__item--active a').attr('href')).toBe(
+            `${url}?sessionReference=-afe.dcc.0f&selectedDate=2026-12-01&firstTabDate=2026-11-29`,
+          )
 
-          // TODO flesh out test when side-nav and listing implemented
+          // TODO flesh out test visit listing implemented
+          expect($('h2').text()).toBe('Tuesday 1 December 2026')
         })
     })
+
+    // TODO test visits without session template when listing implemented
+    // TODO test visits with & without session template when listing implemented
+    // TODO test handling of blocked dates and sessions when implemented
 
     it('should show messages set in flash', () => {
       const message = TestData.mojAlert()

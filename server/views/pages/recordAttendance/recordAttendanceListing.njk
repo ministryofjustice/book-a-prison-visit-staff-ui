@@ -21,14 +21,29 @@
 
       <h1 class="govuk-heading-l">{{ pageHeaderTitle }}</h1>
 
+      {# Sub-navigation for dates #}
       {% include "partials/dateSubNavigation.njk" %}
 
     </div>
   </div>
 
-  <h2 class="govuk-heading-m">
-    {{- selectedDate | formatDate("EEEE d MMMM yyyy") -}}
-  </h2>
+  <div class="govuk-grid-row">
+
+    {# Side navigation for sessions #}
+    {% if sessionsSideNav | length %}
+      <div class="govuk-grid-column-one-quarter">
+        {% include "partials/sessionsSideNavigation.njk" %}
+      </div>
+    {% endif %}
+
+    {# Main content #}
+    <div class="govuk-grid-column-three-quarters">
+      <h2 class="govuk-heading-m">
+        {{- selectedDate | formatDate("EEEE d MMMM yyyy") -}}
+      </h2>
+    </div>
+  </div>
+
 {% endblock %}
 
 {% block pageScripts %}
