@@ -303,10 +303,15 @@ describe('RecordAttendanceListingController - record visit attendance', () => {
 
       it('should preserve recognised query parameters when redirecting due to validation errors', () => {
         return request(app)
-          .post(`${url}?selectedDate=selected-date&firstTabDate=first-tab-date&randomParam=random-value`)
+          .post(
+            `${url}?sessionReference=session-reference&selectedDate=selected-date&firstTabDate=first-tab-date&randomParam=random-value`,
+          )
           .send({})
           .expect(302)
-          .expect('Location', `${url}?selectedDate=selected-date&firstTabDate=first-tab-date`)
+          .expect(
+            'Location',
+            `${url}?sessionReference=session-reference&selectedDate=selected-date&firstTabDate=first-tab-date`,
+          )
       })
     })
   })

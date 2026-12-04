@@ -89,6 +89,7 @@ export default class RecordAttendanceListingController {
         req.flash('formValues', req.body)
 
         const queryString = new URLSearchParams({
+          ...(typeof req.query.sessionReference === 'string' && { sessionReference: req.query.sessionReference }),
           ...(typeof req.query.selectedDate === 'string' && { selectedDate: req.query.selectedDate }),
           ...(typeof req.query.firstTabDate === 'string' && { firstTabDate: req.query.firstTabDate }),
         }).toString()
