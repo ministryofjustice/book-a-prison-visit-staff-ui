@@ -1,0 +1,29 @@
+{%- from "moj/components/side-navigation/macro.njk" import mojSideNavigation -%}
+
+{# MoJ Side Navigation for session time slots, grouped by visit room #}
+{# Expects sessionsSideNav #}
+
+{% set sessionSideNavSections = [] %}
+{% for heading, items in sessionsSideNav %}
+  {% set sectionItems = [] %}
+  {% for item in items %}
+    {% set sectionItems = (sectionItems.push({
+        html: item.times + '<span class="govuk-visually-hidden"> - ' + heading | escape + '</span>',
+        href: item.href,
+        active: item.active
+      }), sectionItems) %}
+  {% endfor %}
+  {% set sessionSideNavSections = (sessionSideNavSections.push({
+    heading: {
+      text: heading,
+      classes: "govuk-!-padding-top-0"
+    },
+    items: sectionItems
+  }), sessionSideNavSections) %}
+{% endfor %}
+
+{{ mojSideNavigation({
+  label: 'Slots navigation',
+  classes: 'govuk-!-padding-top-0',
+  sections: sessionSideNavSections
+}) }}
