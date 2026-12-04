@@ -5,7 +5,7 @@ import { SessionSchedule, VisitPreview } from '../data/orchestrationApiTypes'
 export type SessionSideNavItem = {
   reference: string
   times: string
-  queryParams: string
+  href: string
   active: boolean
 }
 
@@ -79,12 +79,14 @@ export const getSessionsSideNav = ({
   selectedDate,
   firstTabDate,
   selectedReference,
+  path,
 }: {
   sessionSchedule: SessionSchedule[]
   unknownVisits: VisitPreview[]
   selectedDate: string
   firstTabDate: string
   selectedReference: string
+  path: string
 }): SessionSideNav => {
   let sessionsSideNav: SessionSideNav = new Map()
 
@@ -105,7 +107,7 @@ export const getSessionsSideNav = ({
     sideNavForRoom.push({
       times,
       reference: session.sessionTemplateReference,
-      queryParams,
+      href: `${path}?${queryParams}`,
       active: selectedReference === session.sessionTemplateReference,
     })
   })
@@ -134,7 +136,7 @@ export const getSessionsSideNav = ({
       unknownVisitsNavItems.push({
         reference: timeSlotReference,
         times: formatStartToEndTime(visit.visitTimeSlot.startTime, visit.visitTimeSlot.endTime),
-        queryParams,
+        href: `${path}?${queryParams}`,
         active: selectedReference === timeSlotReference,
       })
     }

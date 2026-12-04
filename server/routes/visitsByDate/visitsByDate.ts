@@ -6,6 +6,7 @@ import {
   getDateTabs,
   getSelectedOrDefaultSessionSchedule,
   getSessionsSideNav,
+  type SessionSideNav,
 } from '../../utils/dateAndSessionNavUtils'
 import type { Services } from '../../services'
 import { getFlashFormValues } from '../visitorUtils'
@@ -52,7 +53,9 @@ export default function routes({
       selectedDate: selectedDateString,
       firstTabDate: firstTabDateString,
       selectedReference: sessionSchedule?.sessionTemplateReference || selectedSessionReference,
+      path: '/visits',
     })
+    const selectedTimeSlotLabel = getSelectedTimeSlotLabel(sessionsSideNav)
 
     // data structure for any possible set of visits
     const visits: Record<VisitRestriction, { numVisitors: number; visits: VisitPreview[] }> = {
@@ -127,6 +130,7 @@ export default function routes({
       selectedDateString,
       sessionSchedule,
       sessionsSideNav,
+      selectedTimeSlotLabel,
       queryParamsForBackLink,
       showPrintPassesButton,
       visits,
@@ -164,4 +168,14 @@ export default function routes({
   })
 
   return router
+}
+
+// Get label of selected ('active') time slot
+function getSelectedTimeSlotLabel(sessionsSideNav: SessionSideNav): string {
+  return (
+    sessionsSideNav
+      .values()
+      .find(sideNavItems => sideNavItems.find(item => item.active))
+      ?.find(item => item.active)?.times ?? ''
+  )
 }
