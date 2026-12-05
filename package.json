@@ -35,10 +35,10 @@
   },
   "dependencies": {
     "@ministryofjustice/frontend": "^12.0.1",
-    "@ministryofjustice/hmpps-audit-client": "2.1.0",
+    "@ministryofjustice/hmpps-audit-client": "2.2.0",
     "@ministryofjustice/hmpps-auth-clients": "3.1.0",
     "@ministryofjustice/hmpps-azure-telemetry": "2.0.0",
-    "@ministryofjustice/hmpps-connect-dps-components": "^8.0.0",
+    "@ministryofjustice/hmpps-connect-dps-components": "^8.1.0",
     "@ministryofjustice/hmpps-monitoring": "^2.2.0",
     "@ministryofjustice/hmpps-rest-client": "^2.3.0",
     "agentkeepalive": "^4.6.0",
@@ -61,12 +61,12 @@
     "nunjucks": "^3.2.4",
     "passport": "^0.7.0",
     "passport-oauth2": "^1.8.0",
-    "redis": "^6.3.1",
+    "redis": "^6.4.0",
     "superagent": "^10.4.2"
   },
   "devDependencies": {
     "@aws-sdk/types": "^3.975.1",
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@ministryofjustice/eslint-config-hmpps": "^1.0.4",
     "@ministryofjustice/hmpps-precommit-hooks": "3.1.0",
     "@playwright/test": "^1.65.1",
@@ -79,7 +79,7 @@
     "@types/http-errors": "^2.0.5",
     "@types/jest": "30.0.0",
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/nunjucks": "^3.2.6",
     "@types/passport": "^1.0.17",
     "@types/passport-oauth2": "^1.8.0",
@@ -94,7 +94,7 @@
     "jest-html-reporter": "^4.4.3",
     "jest-junit": "^17.0.0",
     "jsonwebtoken": "^9.0.3",
-    "lint-staged": "^17.6.2",
+    "lint-staged": "^17.6.3",
     "nock": "^15.0.6",
     "nodemon": "^3.1.14",
     "prettier": "^3.10.1",
@@ -105,8 +105,8 @@
     "typescript": "^6.0.3"
   },
   "overrides": {
-    "@opentelemetry/core": "3.1.0",
-    "brace-expansion": "5.0.13",
+    "@opentelemetry/core": "3.1.1",
+    "brace-expansion": "5.1.0",
     "cross-spawn": "7.1.2",
     "glob@10 || 13": "^14.0.6",
     "minimatch@10 || 11": "^11.0.9"
